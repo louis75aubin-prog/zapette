@@ -29,7 +29,7 @@
 
   <section id="pret" hidden>
     <h1 id="bonjour">Tiens bien ton téléphone</h1>
-    <p>Tu vas le secouer. Serre-le fort, et garde de la place autour de toi.</p>
+    <p>Tu vas le secouer, le pencher et viser avec. Serre-le fort, et garde de la place autour de toi.</p>
     <button id="tenir" class="bouton grand">Je le tiens bien</button>
     <p class="note" id="note-iphone" hidden>L’iPhone va demander l’accès aux mouvements : touche « Autoriser ».</p>
     <button class="discret" id="changer">Changer de prénom</button>
@@ -51,8 +51,11 @@
     <div class="tete"><b id="mon-nom"></b><button id="son" class="verre" aria-pressed="true">Son</button></div>
     <div id="moi"></div>
     <div class="dit" role="status"><h2 id="titre"></h2><p id="texte"></p></div>
+    <div id="secret" hidden></div>
+    <div id="touches" hidden></div>
     <div id="commandes" hidden>
       <div id="choix"></div>
+      <div id="variantes" role="group" aria-label="Variantes"></div>
       <button id="agir" class="bouton grand"></button>
       <button id="agir-aussi" class="bouton second grand" hidden>Menu</button>
     </div>

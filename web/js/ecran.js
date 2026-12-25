@@ -5,7 +5,7 @@ import { LienEcran } from './lien-ecran.js';
 import { Table } from './table.js';
 import { Delais } from './delai.js';
 import { garderAllume } from './veille.js';
-import { dessine } from './personnages.js';
+import { PERSONNAGES, dessine } from './personnages.js';
 import * as son from './son.js';
 import * as voix from './voix.js';
 import * as salon from '../jeux/salon/salon.js';
@@ -21,7 +21,9 @@ let enAttente = [];         // gestes reçus depuis la dernière image, à dater
 let etat = 'accueil';       // 'accueil', 'jeu' ou 'podium'
 let choisi = 0;             // le jeu mis en avant dans le menu
 let dernier = null;         // le dernier jeu joué, pour « Rejouer »
-let dejaJoue = false;       // la règle complète n'est dite qu'à la première partie
+let dejaJoue = '';          // la règle complète n'est dite qu'à la première partie de ce jeu
+const modes = {};           // la variante choisie pour chaque jeu qui en a
+let robots = [];            // les joueurs inventés pour compléter une partie
 let module, lien, resultats = [];
 
 const memoire = {
@@ -64,14 +66,38 @@ function construisMenu() {
     feuille.rel = 'stylesheet';
     feuille.href = `jeux/${fiche.id}/${fiche.id}.css`;
     document.head.append(feuille);
+    if (fiche.modes) modes[fiche.id] = 0;
+    const image = document.createElement('div');
+    image.className = 'vignette';
+    image.innerHTML = fiche.vignette;
+    $('affiche').append(image);
     const b = document.createElement('button');
-    b.className = 'jeu carte';
-    b.innerHTML = `<span class="vignette">${fiche.vignette}</span><span class="texte"><span><span class="nom-jeu"></span><span class="regle"></span></span><span class="jouer">Jouer</span></span>`;
-    b.querySelector('.nom-jeu').textContent = fiche.nom;
-    b.querySelector('.regle').textContent = fiche.regle;
-    b.addEventListener('click', () => { choisi = i; lance(fiche.id); });
-    $('jeux').append(b);
+    b.innerHTML = `<span class="mini">${fiche.vignette}</span><span class="nom-jeu"></span>`;
+    b.lastChild.textContent = fiche.nom;
+    b.addEventListener('click', () => { choisi = i; actualise(); });
+    $('liste').append(b);
   });
+  $('jouer').addEventListener('click', () => lance(JEUX[choisi].fiche.id));
+}
+
+// Le jeu mis en avant : son affiche, sa règle et ses variantes.
+function montreChoisi() {
+  const { fiche } = JEUX[choisi];
+  [...$('affiche').children].forEach((v, i) => { v.hidden = i !== choisi; });
+  [...$('liste').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === choisi); });
+  $('nom-choisi').textContent = fiche.nom;
+  $('regle-choisie').textContent = fiche.modes ? fiche.modes[modes[fiche.id]].texte : fiche.regle;
+  if ($('modes').dataset.jeu !== fiche.id) {
+    $('modes').dataset.jeu = fiche.id;
+    $('modes').textContent = '';
+    (fiche.modes || []).forEach((m, i) => {
+      const b = document.createElement('button');
+      b.textContent = m.nom;
+      b.addEventListener('click', () => { modes[fiche.id] = i; actualise(); });
+      $('modes').append(b);
+    });
+  }
+  [...$('modes').children].forEach((b, i) => b.setAttribute('aria-pressed', i === modes[fiche.id]));
 }
 
 const rang = n => (n === 1 ? '1er' : n + 'e');
@@ -86,7 +112,7 @@ function vueDe(j, pilote) {
     const r = resultats.find(x => x.id === j.id);
     return { t: 'vue', mode: 'podium', chef, titre: !r ? 'Partie finie' : r.rang === 1 ? 'Gagné !' : rang(r.rang), texte: chef ? '' : pilote ? `${pilote.prenom} peut relancer une partie.` : '' };
   }
-  return { t: 'vue', mode: 'menu', chef, choisi, jeux: chef ? JEUX.map(m => ({ nom: m.fiche.nom, regle: m.fiche.regle })) : [], texte: pilote ? `${pilote.prenom} lance la partie depuis son téléphone.` : '' };
+  return { t: 'vue', mode: 'menu', chef, choisi, variante: modes[JEUX[choisi].fiche.id], jeux: chef ? JEUX.map(m => ({ nom: m.fiche.nom, regle: m.fiche.regle, modes: m.fiche.modes })) : [], texte: pilote ? `${pilote.prenom} lance la partie depuis son téléphone.` : '' };
 }
 
 function actualise() {
@@ -94,7 +120,8 @@ function actualise() {
   for (const j of table.places) if (j && j.present) lien.dis(j.id, vueDe(j, pilote));
   $('consigne').textContent = n === 0 ? 'Scanne avec l’appareil photo de ton téléphone.'
     : n < 8 ? `${n} joueur${n > 1 ? 's' : ''}. Les autres peuvent scanner aussi.` : 'Les huit places sont prises.';
-  [...$('jeux').children].forEach((b, i) => { b.disabled = !n; b.classList.toggle('choisi', i === choisi); });
+  montreChoisi();
+  $('jouer').disabled = !n;
   $('rejouer').disabled = !n;
   $('podium-aide').textContent = pilote ? `${pilote.prenom} peut aussi relancer depuis son téléphone.` : 'Plus aucun téléphone relié.';
 }
@@ -120,38 +147,52 @@ function lance(idJeu) {
   if (!jeu) return;
   if (!$('voile-feuille').hidden) feuille(false); // on lance depuis un téléphone : l'aide ne doit pas cacher la partie
   if (module) module.arreter();
-  const rejoue = dejaJoue && dernier === idJeu;
+  const mode = jeu.fiche.modes ? jeu.fiche.modes[modes[idJeu]].id : null, partieDe = idJeu + ':' + (mode ? jeu.fiche.modes[modes[idJeu]].texte : '');
+  const rejoue = dejaJoue === partieDe;
   dernier = idJeu;
-  dejaJoue = true;
+  dejaJoue = partieDe;
+  robots = [];
   vues.clear();
   change('jeu');
   $('scene').hidden = false;
   const partie = module = jeu.creer();
   module.demarrer($('scene'), table.places, {
-    son, voix, rejoue,
+    son, voix, rejoue, mode,
     retard: $('retard').checked ? 350 : 0,
-    montre(j, vue) { vues.set(j.id, vue); lien.dis(j.id, { t: 'vue', mode: 'jeu', ...vue }); },
-    sens(j, effet) { lien.dis(j.id, { t: 'sens', effet }); },
+    robots: inventeRobots,
+    montre(j, vue) { if (j.robot) return; vues.set(j.id, vue); lien.dis(j.id, { t: 'vue', mode: 'jeu', ...vue }); },
+    sens(j, effet) { if (!j.robot) lien.dis(j.id, { t: 'sens', effet }); },
     fini() { if (module === partie && etat === 'jeu') podium(); },
   });
   for (const j of table.places) if (j && j.present && !vues.has(j.id)) lien.dis(j.id, vueDe(j, null));
 }
 
+// Des joueurs tenus par la télé, pour compléter une partie. Ils prennent les couleurs encore libres.
+function inventeRobots(combien) {
+  const libres = table.places.map((j, i) => (j ? -1 : i)).filter(i => i >= 0 && !robots.some(r => r.place === i));
+  const nouveaux = libres.slice(0, combien).map(place => ({ id: 'robot-' + place, place, prenom: 'Robot ' + PERSONNAGES[place].nom, present: true, robot: true }));
+  robots.push(...nouveaux);
+  return nouveaux;
+}
+
 function podium() {
-  const scores = module.scores().map(s => ({ ...s, j: table.joueur(s.id) })).filter(s => s.j).sort((a, b) => b.points - a.points);
+  const quiEst = id => table.joueur(id) || robots.find(r => r.id === id);
+  const verdict = module.verdict ? module.verdict() : null;
+  const scores = module.scores().map(s => ({ texte: s.points + ' %', ...s, j: quiEst(s.id) })).filter(s => s.j).sort((a, b) => b.points - a.points);
   resultats = scores.map(s => ({ ...s, rang: 1 + scores.filter(x => x.points > s.points).length }));
   module.arreter();
   module = null;
   $('scene').hidden = true;
   change('podium');
   const premiers = resultats.filter(r => r.rang === 1);
-  $('podium-titre').textContent = !premiers.length || premiers[0].points === 0 ? 'Personne n’a avancé !'
+  $('podium-titre').textContent = verdict ? verdict : !premiers.length || premiers[0].points === 0 ? 'Personne n’a avancé !'
     : premiers.length > 1 ? 'Égalité !' : `${premiers[0].j.prenom} gagne !`;
   const bloc = (r, classe) => {
     const el = document.createElement('div');
     el.className = 'marche ' + classe;
-    el.innerHTML = `${dessine(r.j.place)}<div class="bloc"><span class="rang">${rang(r.rang)}</span><b></b><span>${r.points} %</span></div>`;
+    el.innerHTML = `${dessine(r.j.place)}<div class="bloc"><span class="rang">${rang(r.rang)}</span><b></b><span class="resultat"></span></div>`;
     el.querySelector('b').textContent = r.j.prenom;
+    el.querySelector('.resultat').textContent = r.texte;
     return el;
   };
   $('marches').textContent = $('suivants').textContent = '';
@@ -161,8 +202,9 @@ function podium() {
   if (trois) $('marches').append(bloc(trois, 'troisieme'));
   for (const r of resultats.slice(3)) {
     const li = document.createElement('li');
-    li.innerHTML = `${rang(r.rang)}${dessine(r.j.place)}<b></b><span>${r.points} %</span>`;
+    li.innerHTML = `${rang(r.rang)}${dessine(r.j.place)}<b></b><span class="resultat"></span>`;
     li.querySelector('b').textContent = r.j.prenom;
+    li.querySelector('.resultat').textContent = r.texte;
     $('suivants').append(li);
   }
   actualise();
@@ -173,9 +215,21 @@ function ordre(id, m) {
   const p = table.pilote(performance.now());
   if (!p || p.id !== id) return;
   if (m.t === 'choisit' && etat === 'accueil' && JEUX[m.jeu]) { choisi = m.jeu; actualise(); }
+  const variantes = JEUX[choisi].fiche.modes;
+  if (m.t === 'variante' && etat === 'accueil' && variantes && variantes[m.mode]) { modes[JEUX[choisi].fiche.id] = m.mode; actualise(); }
   if (m.t === 'lance' && etat === 'accueil' && JEUX[choisi]) lance(JEUX[choisi].fiche.id);
   if (m.t === 'rejoue' && etat === 'podium') lance(dernier);
   if (m.t === 'menu' && etat === 'podium') accueil();
+}
+
+// Un bouton touché ou un choix secret, pendant une partie. L'heure est celle du doigt, pas celle de l'arrivée.
+function duTelephone(id, m) {
+  const j = table.joueur(id), t = performance.now();
+  if (!j) return;
+  if (m.t === 'capteurs') { j.vise = m.viser !== false; return; }
+  if (etat !== 'jeu' || !module) return;
+  if (m.t === 'choix' && module.choix && Array.isArray(m.ids)) module.choix(j, m.ids.map(String));
+  if (m.t === 'touche' && module.touche) module.touche(j, { id: String(m.id), bas: !!m.bas, quand: typeof m.quand === 'number' && m.quand <= t && m.quand > t - 1000 ? m.quand : t });
 }
 
 async function demarre() {
@@ -201,13 +255,15 @@ async function demarre() {
       } else if (m.t === 'pause') {
         table.absent(id, performance.now());
         actualise();
-      } else ordre(id, m);
+      } else if (m.t === 'touche' || m.t === 'choix' || m.t === 'capteurs') duTelephone(id, m);
+      else ordre(id, m);
     },
-    surGeste(id, [numero, quand, force, elan], recuA) {
+    surGeste(id, [numero, quand, force, elan, qx, qy, qz, qw], recuA) {
       const j = table.joueur(id);
       if (!j || !j.present || numero <= j.dernierNumero) return; // un geste arrivé après son suivant ne sert plus
       j.dernierNumero = numero;
-      if (module) module.recevoir(j, { force, elan, quand: quand === null ? recuA : quand });
+      const q = typeof qw === 'number' ? [qx, qy, qz, qw] : null; // comment il tient son téléphone
+      if (module) module.recevoir(j, { force, elan, q, quand: quand === null ? recuA : quand });
       const c = cadences.get(id);
       c.gestes++;
       c.force = Math.max(c.force, force);
@@ -238,7 +294,7 @@ async function demarre() {
     const p = table.pilote(performance.now()), qui = p ? p.id : null;
     if (qui !== meneur) { meneur = qui; actualise(); } // la main vient de passer à un autre
   }, 1000);
-  window.zapette = { table, delais, lien, voix, son, get module() { return module; }, get etat() { return etat; } }; // pour les essais, depuis la console
+  window.zapette = { table, delais, lien, voix, son, get module() { return module; }, get etat() { return etat; }, get jeu() { return dernier; } }; // pour les essais, depuis la console
 }
 
 function afficheDelais() {

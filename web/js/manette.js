@@ -72,6 +72,84 @@ const MESSAGES = {
 
 let couleur = '#0F6FD6';
 let ordre = () => {};
+let heure = () => null; // l'heure de la télé au moment d'un toucher
+
+// Les boutons d'un jeu. On garde les mêmes tant que la liste ne change pas : un doigt posé dessus ne doit rien perdre.
+let clefTouches = '';
+function touches(liste) {
+  const boite = $('touches'), clef = liste.map(t => t.id + (t.petite ? '-' : '+')).join(' ');
+  boite.hidden = !liste.length;
+  $('jeu').classList.toggle('a-touches', !!liste.length);
+  if (clef !== clefTouches) {
+    clefTouches = clef;
+    boite.textContent = '';
+    for (const t of liste) {
+      const b = document.createElement('button'), doigts = new Set();
+      b.className = 'touche' + (t.petite ? ' petite' : '');
+      b.dataset.id = t.id;
+      b.append(document.createElement('b'), document.createElement('span'));
+      const dit = (bas, e) => ordre({ t: 'touche', id: t.id, bas, quand: heure(e.timeStamp) });
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (b.setPointerCapture) try { b.setPointerCapture(e.pointerId); } catch (x) { /* doigt déjà parti */ }
+        doigts.add(e.pointerId);
+        if (doigts.size > 1 || b.getAttribute('aria-disabled') === 'true') return;
+        b.classList.add('bas');
+        dit(true, e);
+        sens(b.dataset.sens);
+      });
+      const leve = e => {
+        if (!doigts.delete(e.pointerId) || doigts.size) return;
+        if (b.classList.contains('bas')) { b.classList.remove('bas'); dit(false, e); }
+      };
+      for (const nom of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(nom, leve);
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      boite.append(b);
+    }
+  }
+  liste.forEach((t, i) => {
+    const b = boite.children[i];
+    if (b.firstChild.textContent !== t.nom) b.firstChild.textContent = t.nom;
+    b.lastChild.textContent = t.texte || '';
+    b.dataset.sens = t.sens || 'touche';
+    b.setAttribute('aria-disabled', !!t.eteinte);
+  });
+}
+
+// Un choix que les autres ne voient pas : la télé ne montre que « prêt ».
+let clefSecret = '';
+function secretChoix(c) {
+  const boite = $('secret'), clef = c ? c.clef : '';
+  boite.hidden = !c;
+  $('jeu').classList.toggle('a-secret', !!c);
+  if (clef === clefSecret) return;
+  clefSecret = clef;
+  boite.textContent = '';
+  if (!c) return;
+  const pris = [], valide = document.createElement('button'), liste = document.createElement('div');
+  const affiche = () => {
+    [...liste.children].forEach((b, i) => b.setAttribute('aria-pressed', pris.includes(c.options[i].id)));
+    valide.disabled = pris.length !== c.nombre;
+    valide.textContent = pris.length === c.nombre ? 'C’est bon' : `Encore ${c.nombre - pris.length}`;
+  };
+  for (const o of c.options) {
+    const b = document.createElement('button'), n = document.createElement('b'), r = document.createElement('span');
+    n.textContent = o.nom;
+    r.textContent = o.texte || '';
+    b.append(n, r);
+    b.onclick = () => {
+      sens('touche');
+      if (pris.includes(o.id)) pris.splice(pris.indexOf(o.id), 1);
+      else { if (pris.length >= c.nombre) pris.shift(); pris.push(o.id); }
+      affiche();
+    };
+    liste.append(b);
+  }
+  valide.className = 'bouton grand';
+  valide.onclick = () => { sens('touche'); ordre({ t: 'choix', ids: pris.slice() }); };
+  boite.append(liste, valide);
+  affiche();
+}
 
 // Ce que la télé demande d'afficher. Le téléphone ne connaît aucun jeu : il montre un titre, une phrase et un fond.
 function vue(m) {
@@ -83,18 +161,30 @@ function vue(m) {
   $('texte').textContent = m.texte || '';
   $('commandes').hidden = !m.chef;
   $('agir-aussi').hidden = m.mode !== 'podium';
-  $('choix').textContent = '';
+  touches(m.mode === 'jeu' && m.touches ? m.touches : []);
+  secretChoix(m.mode === 'jeu' && m.choix ? m.choix : null);
+  const place = $('choix').scrollTop;
+  $('choix').textContent = $('variantes').textContent = '';
   if (!m.chef) return;
   if (m.mode === 'menu') {
-    $('texte').textContent = 'C’est toi qui lances la partie.';
+    $('texte').textContent = '';
     m.jeux.forEach((j, i) => {
       const b = document.createElement('button'), n = document.createElement('b'), r = document.createElement('span');
       n.textContent = j.nom;
-      r.textContent = j.regle;
+      const v = j.modes ? j.modes[m.variante] : null;
+      r.textContent = i !== m.choisi ? '' : v ? v.texte : j.regle;
       b.append(n, r);
       b.setAttribute('aria-pressed', i === m.choisi);
       b.onclick = () => { sens('touche'); ordre({ t: 'choisit', jeu: i }); };
       $('choix').append(b);
+    });
+    $('choix').scrollTop = place;
+    (m.jeux[m.choisi].modes || []).forEach((v, i) => {
+      const b = document.createElement('button');
+      b.textContent = v.nom;
+      b.setAttribute('aria-pressed', i === m.variante);
+      b.onclick = () => { sens('touche'); ordre({ t: 'variante', mode: i }); };
+      $('variantes').append(b);
     });
   }
   $('agir').textContent = m.mode === 'podium' ? 'Rejouer' : 'Jouer';
@@ -126,7 +216,11 @@ async function joue(prenom) {
   };
   affiche('cherche');
 
-  const salue = () => lien.dis({ t: 'bonjour', prenom });
+  const salue = () => {
+    lien.dis({ t: 'bonjour', prenom });
+    // Sans gyroscope, on peut piloter mais pas viser : la télé le sait et le dit au joueur.
+    setTimeout(() => lien.dis({ t: 'capteurs', viser: capteurs.saitViser() }), 1500);
+  };
   const lien = new LienManette({
     coffre: await ouvrirCoffre(secret),
     id,
@@ -146,15 +240,18 @@ async function joue(prenom) {
     },
   });
   ordre = m => lien.dis(m);
+  heure = t => lien.horloge.versEcran(t);
   lien.demarre();
 
-  const arreteCapteurs = ecouter((g, t) => {
-    lien.geste([numero++, lien.horloge.versEcran(t), Math.round(g.force * 100) / 100, Math.round(g.elan * 1000) / 1000]);
+  const court = (v, n) => Math.round(v * n) / n;
+  const capteurs = ecouter((g, q, t) => {
+    const message = [numero++, lien.horloge.versEcran(t), court(g.force, 100), court(g.elan, 1000)];
+    lien.geste(q ? message.concat(q.map(v => court(v, 10000))) : message);
     const v = Math.min(1, g.force / 22);
     // Une secousse sentie tout de suite, sans attendre la télé. Pendant « Soleil ! », le téléphone se tait.
     if (!haut && v > 0.5) { haut = true; cote = -cote; if (bouge) sens('tic'); } else if (haut && v < 0.25) haut = false;
     vif = Math.max(vif, v);
-  }, () => { arreteCapteurs(); lien.arrete(); capteursRefuses('silence', prenom); });
+  }, () => { capteurs.arrete(); lien.arrete(); capteursRefuses('silence', prenom); });
 
   let avant = performance.now();
   requestAnimationFrame(function tour(t) {

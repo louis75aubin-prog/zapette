@@ -76,6 +76,29 @@ const EFFETS = {
     for (const d of [1.1, 1.35, 1.95, 2.2]) note(t + d, 78, 46, 0.2, 0.8);
   },
   retour(t) { note(t, 320, 1100, 0.32, 0.22); note(t + 0.3, 1100, 180, 0.42, 0.22); },
+  bip(t) { note(t, 440, 440, 0.16, 0.4, 'triangle'); },
+  partez(t) { note(t, 880, 880, 0.5, 0.45, 'triangle'); note(t, 440, 440, 0.4, 0.25); },
+  etoile(t) { note(t, 988, 988, 0.08, 0.2, 'triangle'); note(t + 0.07, 1319, 1319, 0.2, 0.2, 'triangle'); },
+  turbo(t) { note(t, 90, 420, 0.55, 0.3, 'sawtooth'); chuintement(t, 0.6, 0.35, 1400); },
+  choc(t) { note(t, 150, 45, 0.24, 0.7); chuintement(t, 0.14, 0.5, 700); },
+  glisse(t) { note(t, 900, 380, 0.45, 0.12, 'sawtooth'); chuintement(t, 0.4, 0.2, 2600); },
+  onde(t) { note(t, 520, 60, 0.5, 0.5); note(t + 0.04, 700, 90, 0.5, 0.2, 'square'); },
+  tour(t) { note(t, 659, 659, 0.1, 0.25, 'triangle'); note(t + 0.1, 988, 988, 0.22, 0.25, 'triangle'); },
+  tir(t) { note(t, 1250, 180, 0.11, 0.22, 'square'); },
+  pompe(t) { chuintement(t, 0.22, 0.9, 900); note(t, 190, 48, 0.2, 0.6); },
+  lance(t) { note(t, 240, 620, 0.22, 0.2); },
+  explosion(t) { chuintement(t, 0.48, 1, 320); note(t, 120, 30, 0.6, 0.9); chuintement(t + 0.02, 0.2, 0.5, 2200); },
+  corde(t) { note(t, 330, 160, 0.16, 0.35, 'triangle'); chuintement(t, 0.12, 0.3, 3400); },
+  lame(t) { chuintement(t, 0.2, 0.5, 3000); note(t, 1500, 500, 0.16, 0.08, 'sawtooth'); },
+  acier(t) { for (const [f, v] of [[1870, 0.2], [2790, 0.14], [4130, 0.08]]) note(t, f, f * 0.985, 0.4, v, 'triangle'); chuintement(t, 0.05, 0.5, 5200); },
+  parfaite(t) { for (const [f, v] of [[1397, 0.25], [2093, 0.2], [3136, 0.14]]) note(t, f, f, 0.9, v, 'triangle'); note(t, 98, 60, 0.6, 0.6); },
+  abri(t) { note(t, 620, 480, 0.09, 0.18, 'square'); },
+  impact(t) { note(t, 260, 70, 0.14, 0.5, 'square'); chuintement(t, 0.08, 0.4, 1500); },
+  elimine(t) { chuintement(t, 0.4, 0.8, 500); [784, 587, 440, 294].forEach((f, i) => note(t + i * 0.06, f, f * 0.9, 0.14, 0.25, 'square')); },
+  'touche-recue'(t) { note(t, 170, 50, 0.3, 0.9); chuintement(t, 0.1, 0.5, 700); },
+  parade(t) { note(t, 240, 110, 0.12, 0.9); note(t, 1870, 1850, 0.25, 0.12, 'triangle'); },
+  recharge(t) { note(t, 500, 500, 0.04, 0.16, 'square'); note(t + 0.08, 760, 760, 0.05, 0.16, 'square'); },
+  vide(t) { note(t, 170, 150, 0.05, 0.2, 'square'); },
   gagne(t) {
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { note(t + i * 0.11, f, f, 0.34, 0.3, 'triangle'); note(t + i * 0.11, f / 2, f / 2, 0.3, 0.2); });
     for (let i = 0; i < 8; i++) chuintement(t + 0.8 + i * 0.06, 0.12, 0.16, 5200);
@@ -87,12 +110,37 @@ export function effet(nom) {
   EFFETS[nom](ctx.currentTime);
 }
 
-// La musique du jeu : une ritournelle de deux mesures, jouée note à note un peu d'avance.
-const BASSE = [131, 0, 196, 0, 110, 0, 165, 0, 87, 0, 131, 0, 98, 0, 147, 0];
-const AIR = [659, 0, 784, 659, 523, 0, 659, 0, 698, 0, 880, 698, 587, 659, 587, 0,
-  659, 784, 1047, 0, 880, 0, 784, 659, 698, 659, 587, 523, 587, 0, 784, 0];
+// Les musiques : des ritournelles de quelques mesures, une par ambiance, jouées note à note un peu d'avance.
+const AIRS = {
+  cour: {
+    basse: [131, 0, 196, 0, 110, 0, 165, 0, 87, 0, 131, 0, 98, 0, 147, 0],
+    air: [659, 0, 784, 659, 523, 0, 659, 0, 698, 0, 880, 698, 587, 659, 587, 0, 659, 784, 1047, 0, 880, 0, 784, 659, 698, 659, 587, 523, 587, 0, 784, 0],
+    formes: ['triangle', 'sine'],
+  },
+  course: {
+    basse: [82, 82, 165, 82, 82, 165, 82, 98, 110, 110, 220, 110, 123, 123, 98, 98],
+    air: [330, 0, 392, 0, 494, 0, 440, 392, 440, 0, 0, 392, 370, 0, 294, 0, 330, 0, 392, 0, 494, 0, 587, 494, 659, 0, 587, 494, 440, 392, 370, 0],
+    formes: ['sawtooth', 'square'], volume: 0.5,
+  },
+  espace: {
+    basse: [65, 0, 0, 65, 0, 0, 98, 0, 87, 0, 0, 87, 0, 0, 98, 0],
+    air: [523, 659, 784, 1047, 784, 659, 523, 659, 587, 698, 880, 1175, 880, 698, 587, 698, 494, 587, 784, 988, 784, 587, 494, 587, 523, 659, 880, 1047, 880, 659, 523, 0],
+    formes: ['triangle', 'triangle'], volume: 0.7,
+  },
+  neon: {
+    basse: [55, 0, 55, 110, 0, 55, 0, 110, 65, 0, 65, 131, 0, 49, 0, 98],
+    air: [440, 0, 0, 523, 0, 0, 659, 0, 587, 0, 523, 0, 440, 0, 392, 0, 440, 0, 0, 659, 0, 0, 784, 0, 659, 0, 587, 0, 523, 0, 392, 0],
+    formes: ['sawtooth', 'square'], volume: 0.5,
+  },
+  duel: {
+    basse: [73, 0, 0, 73, 0, 0, 0, 110, 73, 0, 0, 98, 0, 0, 110, 0],
+    air: [294, 0, 0, 0, 349, 0, 440, 0, 0, 0, 392, 0, 0, 0, 0, 0, 294, 0, 0, 0, 262, 0, 349, 0, 0, 0, 294, 0, 0, 0, 0, 0],
+    formes: ['triangle', 'triangle'], volume: 0.8,
+  },
+};
 
-export function musique(tempo) {
+export function musique(tempo, ambiance = 'cour') {
+  const { basse: BASSE, air: AIR, formes, volume = 1 } = AIRS[ambiance];
   silence();
   if (!pret()) return;
   const pas = 60 / tempo / 2;
@@ -104,8 +152,8 @@ export function musique(tempo) {
     if (quand < ctx.currentTime) quand = ctx.currentTime + 0.02; // onglet ralenti : on ne rattrape pas les notes perdues
     while (quand < ctx.currentTime + 0.25) {
       const b = BASSE[n % 16], a = AIR[n % 32];
-      if (b) note(quand, b, b, pas * 1.7, 0.5, 'triangle', joue);
-      if (a) { note(quand, a, a, 0.26, 0.34, 'sine', joue); note(quand, a * 4, a * 4, 0.05, 0.05, 'sine', joue); }
+      if (b) note(quand, b, b, pas * 1.7, 0.5 * volume, formes[0], joue);
+      if (a) { note(quand, a, a, 0.26, 0.34 * volume * (formes[1] === 'square' ? 0.5 : 1), formes[1], joue); note(quand, a * 4, a * 4, 0.05, 0.05, 'sine', joue); }
       chuintement(quand, n % 4 === 2 ? 0.09 : 0.03, n % 4 === 2 ? 0.22 : 0.1, n % 4 === 2 ? 1900 : 7000, joue);
       quand += pas;
       n++;

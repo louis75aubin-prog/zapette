@@ -1,0 +1,3 @@
+/* Tout est dessiné sur la toile : il ne reste que la couleur de fond, le temps de la première image. */
+#scene.fusee { background: #2F7FD6; }
+.fusee .p-phrase.bas { top: auto; bottom: 5vh; width: 78vw; }

@@ -1,0 +1,4 @@
+/* Tout est dessiné sur la toile : il ne reste que la couleur de fond, le temps de la première image. */
+#scene.voiture { background: #22304A; }
+.voiture .p-phrase { top: auto; bottom: 6vh; left: 6vw; }
+.voiture .p-phrase.haut { top: 38vh; left: 0; width: 100vw; bottom: auto; text-align: center; font-size: 11vh; }

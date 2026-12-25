@@ -1,12 +1,26 @@
 <!DOCTYPE html>
 <html lang="fr"><meta charset="utf-8"><title>Zapette, essai à plusieurs</title>
-<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px}iframe{border:0;background:#fff}#tele{width:100vw;height:56.25vw}.tel{width:390px;height:780px;zoom:.3}</style>
+<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px}iframe{border:0;background:#fff}#tele{width:100vw;height:56.25vw}.tel{width:390px;height:780px;zoom:.3}.grand #tele{position:fixed;left:0;bottom:0;width:320px;height:180px;z-index:2}.grand .tel{zoom:.85}</style>
 <iframe id="tele" name="tele" src="/"></iframe>
 <script>
+  addEventListener('scroll', () => scrollTo(0, 0)); // un téléphone qui prend la main ne doit pas décaler la télé
   const prenoms = ['Louis', 'Zoé', 'Maxime', 'Alexandre', 'Inès', 'Jean-Baptiste', 'Noé', 'Capucine', 'Neuvième'];
+  // &jeu=fusee&variante=0 : lance ce jeu dès que tous les téléphones sont reliés. &vue=tel : montre les téléphones en grand.
   // ?n=4 : nombre de téléphones. &simule=joue : ils jouent vraiment, avec des réactions et des oublis différents.
   const q = new URLSearchParams(location.search), n = Number(q.get('n')) || 2, simule = q.get('simule') || 'secoue';
   const tele = document.getElementById('tele');
+  if (q.get('vue') === 'tel') document.body.className = 'grand';
+  if (q.has('jeu')) { const pret = setInterval(() => {
+    const z = tele.contentWindow.zapette;
+    if (!z || z.table.presents < n) return;
+    clearInterval(pret);
+    const d = tele.contentDocument, clic = e => e && e.click();
+    import('/jeux/liste.js').then(({ JEUX }) => {
+      clic(d.querySelectorAll('#liste button')[JEUX.findIndex(m => m.fiche.id === q.get('jeu'))]);
+      clic(d.querySelectorAll('#modes button')[Number(q.get('variante')) || 0]);
+      setTimeout(() => clic(d.getElementById('jouer')), Number(q.get('attente')) || 600);
+    });
+  }, 100); }
   tele.onload = () => { const attente = setInterval(() => {
     const secret = tele.contentWindow.sessionStorage.getItem('zapette-salle');
     if (!secret || !tele.contentWindow.zapette) return;

@@ -1,6 +1,8 @@
 // Remplace les capteurs d'un téléphone : de vraies secousses calculées, 60 fois par seconde.
 // ?simule=secoue | joue | immobile | refuse | silence     &prenom=Zoé remplit le prénom et passe les écrans.
-// « joue » secoue quand le téléphone le demande et s'arrête comme une main : &reaction=300 (ms), &rate=0.2 (part d'oublis).
+// « joue » joue vraiment à tous les jeux, comme une main. Au soleil : &reaction=300 (ms), &rate=0.2 (part d'oublis).
+// Aux autres jeux, il regarde la partie sur la télé d'à côté (voir parc.html) et se sert du robot du jeu,
+// mais tout passe par le vrai chemin : capteurs, téléphone, WebRTC, télé.
 (() => {
   const p = new URLSearchParams(location.search), mode = p.get('simule');
   // Plusieurs faux téléphones dans un même onglet : chacun sa mémoire.
@@ -24,8 +26,63 @@
     if (va) return passe > 0 ? 1 : 0;
     return oublie && f.startsWith('nuit') ? 1 : passe < 0 ? (f.startsWith('nuit') ? 1 : 0) : Math.max(0, 1 - passe / 200) * (f.startsWith('nuit') ? 1 : 0);
   };
-  if (mode !== 'silence' && mode !== 'refuse') setInterval(() => {
+  // --- L'orientation ---
+  window.DeviceOrientationEvent = class extends Event {};
+  const RAD = Math.PI / 180, bruit = () => (Math.random() - 0.5) * 0.5;
+  const fois = ([a, b, c, d], [e, f, g, h]) => [d * e + a * h + b * g - c * f, d * f - a * g + b * h + c * e, d * g + a * f - b * e + c * h, d * h - a * e - b * f - c * g];
+  const autour = (axe, deg) => { const s = Math.sin(deg * RAD / 2), q = [0, 0, 0, Math.cos(deg * RAD / 2)]; q[axe] = s; return q; };
+  const oriente = ([x, y, z, w]) => {
+    const e = new DeviceOrientationEvent('deviceorientation');
+    e.alpha = Math.atan2(-2 * (x * y - w * z), 1 - 2 * (x * x + z * z)) / RAD;
+    e.beta = Math.asin(Math.max(-1, Math.min(1, 2 * (y * z + w * x)))) / RAD;
+    e.gamma = Math.atan2(-2 * (x * z - w * y), 1 - 2 * (x * x + y * y)) / RAD;
+    window.dispatchEvent(e);
+  };
+  const cap = Math.random() * 360; // personne n'a la télé au nord
+  const comme = {
+    volant: deg => fois(fois(autour(2, cap), autour(0, 65 + bruit())), autour(2, -deg + bruit())),
+    viseur: (cote, haut) => fois(fois(autour(2, cap - cote + bruit()), autour(0, 8 + haut + bruit())), autour(1, 10 * Math.sin(performance.now() / 900))),
+  };
+  const appuie = (id, duree = 70) => {
+    const b = document.querySelector(`.touche[data-id="${id}"]`);
+    if (!b || b.getAttribute('aria-disabled') === 'true') return false;
+    b.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, bubbles: true }));
+    if (duree) setTimeout(() => b.dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, bubbles: true })), duree);
+    return true;
+  };
+  window.faux.appuie = appuie;
+
+  // Le robot du jeu en cours, branché sur ce téléphone au lieu de la partie.
+  const tele = () => { try { return window.parent !== window && window.parent.frames.tele.zapette; } catch (e) { return null; } };
+  const jeux = {
+    fusee: (R, partie, moi, main) => new R.Robot(Object.create(partie, { incline: { value: (id, a) => { main.q = comme.volant(a); } }, turbo: { value: () => appuie('turbo') } }), moi, 0.35 + Math.random() * 0.4),
+    voiture: (R, partie, moi, main) => new R.Robot(Object.create(partie, { incline: { value: (id, a) => { main.q = comme.volant(a); } }, objet: { value: () => { appuie('objet'); return null; } } }), moi, 0.35 + Math.random() * 0.5),
+  };
+  let suivie = null, robot = null, mainRobot = null;
+  const joueAuJeu = () => {
+    const z = tele(), partie = z && z.etat === 'jeu' && z.module && z.module.partie;
+    if (!partie) { suivie = robot = null; return false; }
+    if (partie !== suivie) {
+      suivie = partie; robot = null; mainRobot = { q: comme.volant(0), force: 0 };
+      const j = z.table.places.find(x => x && x.prenom === p.get('prenom')), nom = z.jeu;
+      if (j && jeux[nom]) import(`/jeux/${nom}/partie.js`).then(R => { robot = jeux[nom](R, partie, j.id, mainRobot); });
+    }
+    if (robot) robot.joue(window.parent.frames.tele.performance.now());
+    return true;
+  };
+
+  // Le moteur de Safari ralentit les minuteries d'une page cachée : dans le parc, on bat au rythme de la télé.
+  const bat = f => { const ecran = window.parent !== window && window.parent.frames.tele; if (!ecran) { setInterval(f, 1000 / 60); return; } const tour = () => { f(); (window.parent.frames.tele || ecran).requestAnimationFrame(tour); }; tour(); };
+  if (mode !== 'silence' && mode !== 'refuse') bat(() => {
     const t = performance.now() / 1000;
+    if (mode === 'joue' && joueAuJeu()) {
+      const e = new DeviceMotionEvent('devicemotion'), f = mainRobot.force || 0;
+      e.acceleration = { x: f + bruit() * 0.4, y: f * 0.3, z: 0.1 };
+      window.faux.gestes++;
+      window.dispatchEvent(e);
+      oriente(mainRobot.q);
+      return;
+    }
     if (mode === 'joue') {
       const e = new DeviceMotionEvent('devicemotion'), v = main(performance.now()) * 16 * Math.sin(t * 2 * Math.PI * 3 + phase);
       e.acceleration = { x: v + (Math.random() - 0.5) * 0.3, y: v * 0.3, z: 0.1 };
@@ -40,7 +97,7 @@
     e.acceleration = { x, y: x * 0.3, z: 0.2 };
     window.faux.gestes++;
     window.dispatchEvent(e);
-  }, 1000 / 60);
+  });
   if (p.has('prenom')) {
     sessionStorage.setItem('zapette-prenom', p.get('prenom'));
     sessionStorage.setItem('zapette-pret', '1');

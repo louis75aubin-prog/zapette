@@ -29,18 +29,24 @@ body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-t
 #tourne { display: none; }
 
 #jeux { flex: 1; min-width: 0; display: flex; }
-.jeu { position: relative; flex: 1 1 0; max-width: 104vh; min-width: 0; display: flex; flex-direction: column; padding: 0; text-align: left; overflow: hidden; transition: transform .3s var(--doux), box-shadow .3s linear; }
-.jeu + .jeu { margin-left: 3vh; }
-.jeu .vignette { flex: 1; min-height: 0; overflow: hidden; }
-.jeu .vignette svg { display: block; width: 100%; height: 100%; }
-.jeu .texte { display: flex; align-items: center; padding: 2vh 2.6vh 2.4vh; }
-.jeu .texte > :first-child { flex: 1; min-width: 0; }
-.jeu .nom-jeu { display: block; font-size: 4.2vh; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
-.jeu .regle { display: block; margin-top: .5vh; font-size: 2.5vh; line-height: 1.28; color: var(--encre-2); }
-.jeu .jouer { flex: none; margin-left: 2.4vh; min-height: 6.4vh; padding: 0 3vh; border-radius: 99vh; display: flex; align-items: center; background: var(--teinte); color: #fff; font-size: 2.8vh; font-weight: 600; }
-.jeu:disabled { cursor: default; }
-.jeu:disabled .jouer { background: rgba(120, 120, 128, .2); color: var(--encre-2); }
-.jeu.choisi:not(:only-child) { transform: scale(1.03); box-shadow: 0 0 0 .6vh var(--teinte), var(--ombre); }
+#vedette { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+#affiche { flex: 1; min-height: 0; overflow: hidden; }
+#affiche .vignette, #affiche svg { display: block; width: 100%; height: 100%; }
+#vedette .texte { display: flex; align-items: center; padding: 1.7vh 2.6vh 1.9vh; }
+#vedette .texte > :first-child { flex: 1; min-width: 0; }
+#nom-choisi { font-size: 4.2vh; line-height: 1.12; letter-spacing: -.015em; }
+#regle-choisie { margin-top: .4vh; font-size: 2.3vh; line-height: 1.26; color: var(--encre-2); min-height: 2.52em; }
+#jouer { flex: none; margin-left: 2.4vh; min-height: 44px; min-height: max(44px, 6.4vh); padding: 0 3.2vh; font-size: 15px; font-size: max(15px, 2.8vh); }
+#modes { display: flex; margin: 0 2.2vh 2.2vh; padding: .4vh; border-radius: 99vh; background: var(--surface-2); }
+#modes:empty { display: none; }
+#modes button { flex: 1 1 auto; min-height: 4.8vh; padding: 0 1vh; border-radius: 99vh; font-size: 2vh; font-weight: 600; white-space: nowrap; color: var(--encre-2); transition: background .2s linear; }
+#modes button[aria-pressed=true] { background: var(--surface); color: var(--encre); box-shadow: 0 .2vh .8vh rgba(0, 0, 0, .16); }
+#liste { flex: none; width: 36vh; margin-left: 3vh; padding: 1.2vh; display: flex; flex-direction: column; overflow: hidden; }
+#liste button { flex: 1; min-height: 0; display: flex; align-items: center; padding: 0 1.2vh; border-radius: 2.8vh; text-align: left; }
+#liste .mini { flex: none; width: 10.4vh; height: 6.2vh; margin-right: 1.6vh; border-radius: 1.5vh; overflow: hidden; }
+#liste .mini svg { display: block; width: 100%; height: 100%; }
+#liste .nom-jeu { min-width: 0; font-size: 2.6vh; line-height: 1.15; font-weight: 600; }
+#liste button[aria-pressed=true] { background: var(--teinte); color: #fff; }
 
 .salon { position: absolute; left: 4vw; right: 4vw; bottom: 0; height: 34vh; display: flex; }
 .place { position: relative; flex: 1; min-width: 0; }
@@ -117,6 +123,19 @@ body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-t
 #details th { font-weight: 500; color: var(--encre-2); vertical-align: bottom; }
 #details th:nth-child(2), #details td:nth-child(2) { text-align: left; }
 
+/* Les jeux : une toile, et les textes par-dessus. */
+#scene { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+.toile { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.panneau { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; color: #fff; }
+.p-grand { position: absolute; left: 5vw; top: 5vh; font-size: 20vh; line-height: 1; font-weight: 700; letter-spacing: -.035em; white-space: nowrap; }
+.p-grand:empty, .p-phrase:empty { display: none; }
+.p-grand.surgit { animation: p-surgit .26s cubic-bezier(.22, 1, .36, 1); }
+.p-grand.compte { left: 0; right: 0; top: 30vh; text-align: center; font-size: 34vh; text-shadow: 0 1vh 5vh rgba(0, 0, 0, .35); }
+.p-phrase { position: absolute; left: 5vw; top: 6vh; width: 66vw; font-size: 7.6vh; line-height: 1.1; font-weight: 700; letter-spacing: -.028em; text-wrap: balance; text-shadow: 0 .4vh 3vh rgba(0, 0, 0, .35); }
+.p-phrase.petite { font-size: 4.4vh; top: 5vh; }
+.p-coin { position: absolute; right: 4vw; bottom: 4vh; padding: 1vh 2.6vh; border-radius: 99vh; font-size: 3.4vh; font-weight: 600; font-variant-numeric: tabular-nums; }
+@keyframes p-surgit { from { transform: scale(.72); opacity: 0; } }
+
 /* Un téléphone couché, recopié sur la télé : la barre garde ses 44 pixels, elle remonte pour ne pas toucher les cartes. */
 @media (max-height: 480px) { #barre { top: 5px; } }
 
@@ -131,11 +150,14 @@ body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-t
   .code { width: 27vh; margin: 0 0 2vh; padding: 1.4vh; }
   #qr { width: 24.2vh; height: 24.2vh; padding: 1.4vh; }
   #consigne { font-size: 1.9vh; padding-bottom: .4vh; }
-  #jeux { flex: none; width: 100%; justify-content: center; }
-  .jeu .vignette { display: none; }
-  .jeu .nom-jeu { font-size: 2.6vh; }
-  .jeu .regle { font-size: 1.8vh; }
-  .jeu .jouer { font-size: 2vh; min-height: 44px; padding: 0 2vh; }
+  #jeux { flex: none; width: 100%; flex-direction: column; }
+  #affiche, #liste .mini { display: none; }
+  #nom-choisi { font-size: 2.4vh; }
+  #regle-choisie { font-size: 1.7vh; }
+  #modes button { font-size: 1.5vh; padding: 0 .4vh; min-height: 3.4vh; }
+  #liste { width: auto; margin: 1.4vh 0 0; padding: .8vh; flex-direction: row; flex-wrap: wrap; }
+  #liste button { flex: 1 1 30%; min-height: 3.6vh; justify-content: center; text-align: center; border-radius: 2vh; }
+  #liste .nom-jeu { font-size: 1.6vh; }
   .salon { height: 26vh; }
   .porteur .perso { height: auto; width: 86%; }
   .titre { font-size: 1.7vh; }

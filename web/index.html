@@ -33,7 +33,17 @@
       <div id="qr"></div>
       <p id="consigne">La télé se prépare…</p>
     </div>
-    <div id="jeux"></div>
+    <div id="jeux">
+      <div id="vedette" class="carte">
+        <div id="affiche"></div>
+        <div class="texte">
+          <div><h2 id="nom-choisi"></h2><p id="regle-choisie"></p></div>
+          <button id="jouer" class="bouton">Jouer</button>
+        </div>
+        <div id="modes" role="group" aria-label="Variantes"></div>
+      </div>
+      <div id="liste" class="carte" role="group" aria-label="Jeux"></div>
+    </div>
   </div>
   <p id="panne" role="alert" hidden></p>
   <p id="tourne">Tourne l’appareil à l’horizontale.</p>
