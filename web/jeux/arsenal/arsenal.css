@@ -1,0 +1,4 @@
+/* Tout est dessiné sur la toile : il ne reste que la couleur de fond, le temps de la première image. */
+#scene.arsenal { background: #150E2C; }
+.arsenal .p-phrase { left: 0; right: 0; width: auto; top: 38vh; padding: 0 15vw; text-align: center; font-size: 8vh; }
+.arsenal .p-grand { left: 0; right: 0; top: 36vh; text-align: center; font-size: 17vh; text-shadow: 0 .6vh 4vh rgba(8, 5, 22, .8); }

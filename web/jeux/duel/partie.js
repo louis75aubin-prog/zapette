@@ -120,36 +120,6 @@ export class Combat {
   finit(f, faits) { this.phase = 'fini'; this.gagnant = f.id; faits.push({ type: 'fini', id: f.id }); }
 }
 
-// La file d'attente : le gagnant reste, le perdant repart au bout.
-export class File {
-  constructor(ids) {
-    this.file = ids.slice();
-    this.total = ids.length < 3 ? 1 : ids.length <= 4 ? ids.length : ids.length - 1;
-    this.joues = 0;
-    this.victoires = new Map(ids.map(id => [id, 0]));
-    this.touches = new Map(ids.map(id => [id, 0]));
-    this.duo = [this.file.shift(), this.file.shift()];
-  }
-  get touchesPourGagner() { return this.victoires.size < 3 ? 5 : 3; }
-  // Rend vrai s'il reste un duel.
-  suivant(gagnant, touches) {
-    this.joues++;
-    this.victoires.set(gagnant, this.victoires.get(gagnant) + 1);
-    for (const [id, n] of touches) this.touches.set(id, this.touches.get(id) + n);
-    if (this.joues >= this.total) return false;
-    const perdant = this.duo[0] === gagnant ? 1 : 0;
-    this.file.push(this.duo[perdant]);
-    this.duo[perdant] = this.file.shift();
-    return true;
-  }
-  scores() {
-    return [...this.victoires].map(([id, v]) => {
-      const n = this.touches.get(id), s = x => (x > 1 ? 's' : '');
-      return { id, points: borne(v * 12 + Math.min(11, n) + 1, 1, 100), texte: this.victoires.size < 3 ? `${n} touche${s(n)}` : `${v} victoire${s(v)}, ${n} touche${s(n)}` };
-    });
-  }
-}
-
 // Un robot. Il voit le coup partir, met le temps d'un humain à réagir, et se trompe parfois.
 export class Robot {
   constructor(combat, id, { adresse = 0.6, audace = 0.5, reaction = 430, hasard = Math.random } = {}) {

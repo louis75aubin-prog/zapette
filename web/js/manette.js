@@ -79,7 +79,7 @@ let clefTouches = '';
 function touches(liste) {
   const boite = $('touches'), clef = liste.map(t => t.id + (t.petite ? '-' : '+')).join(' ');
   boite.hidden = !liste.length;
-  $('jeu').classList.toggle('a-touches', !!liste.length);
+  $('jeu').classList.toggle('a-touches', liste.some(t => !t.petite));
   if (clef !== clefTouches) {
     clefTouches = clef;
     boite.textContent = '';
@@ -126,7 +126,7 @@ function secretChoix(c) {
   clefSecret = clef;
   boite.textContent = '';
   if (!c) return;
-  const pris = [], valide = document.createElement('button'), liste = document.createElement('div');
+  const pris = (c.pris || []).slice(0, c.nombre), valide = document.createElement('button'), liste = document.createElement('div');
   const affiche = () => {
     [...liste.children].forEach((b, i) => b.setAttribute('aria-pressed', pris.includes(c.options[i].id)));
     valide.disabled = pris.length !== c.nombre;

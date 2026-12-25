@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { de, mediane } from './hasard.mjs';
-import { Combat, File, Robot, REGLAGES as R } from '../web/jeux/duel/partie.js';
+import { File } from '../web/js/file.js';
+import { Combat, Robot, REGLAGES as R } from '../web/jeux/duel/partie.js';
 
 const combat = opt => { const c = new Combat(['a', 'b'], opt); c.demarre(0); c.garde('a', 'haut', 0); c.garde('b', 'haut', 0); return c; };
 const jusqua = (c, t) => { const faits = []; for (let x = c.t; x <= t; x += 10) faits.push(...c.avance(x)); return faits.map(f => f.type); };

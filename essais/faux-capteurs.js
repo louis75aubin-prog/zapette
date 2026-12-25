@@ -57,6 +57,27 @@
   const jeux = {
     fusee: (R, partie, moi, main) => new R.Robot(Object.create(partie, { incline: { value: (id, a) => { main.q = comme.volant(a); } }, turbo: { value: () => appuie('turbo') } }), moi, 0.35 + Math.random() * 0.4),
     voiture: (R, partie, moi, main) => new R.Robot(Object.create(partie, { incline: { value: (id, a) => { main.q = comme.volant(a); } }, objet: { value: () => { appuie('objet'); return null; } } }), moi, 0.35 + Math.random() * 0.5),
+    // À Arsenal, la main du robot vise avec le téléphone et ses doigts touchent les vrais boutons.
+    arsenal: (R, partie, moi, main) => {
+      const vers = (x, y) => comme.viseur((x - 80) / 80 * 22, -(y - 45) / 45 * 12.4);
+      if (partie.choix) {
+        let a = 0;
+        return { joue(t) { main.q = vers(80, 45); if (!partie.faut(moi)) return; if (!a) a = t + 1200 + Math.random() * 2500; if (t < a) return; a = t + 700; const b = [...document.querySelectorAll('#secret button')], armes = b.slice(0, 5), pris = armes.filter(x => x.getAttribute('aria-pressed') === 'true'); if (pris.length < 2) armes.filter(x => !pris.includes(x))[Math.floor(Math.random() * 3)].click(); else b[b.length - 1].click(); } };
+      }
+      if (partie.essai) {
+        let x = 80, y = 45, tir = 0, bx = 0, by = 0;
+        return { joue(t) { const c = partie.cible(moi); if (c) { bx += -bx * 0.04 + (Math.random() - 0.5) * 0.7; by += -by * 0.04 + (Math.random() - 0.5) * 0.7; x += (c.x + bx - x) * 0.07; y += (c.y + by - y) * 0.07; if (Math.hypot(c.x - x, c.y - y) < 2.5 && t > tir) { tir = t + 500; appuie('feu'); } } main.q = vers(x, y); } };
+      }
+      const f = partie.f.get(moi);
+      if (!f) return { joue(t) { main.q = vers(80, 45); main.force = Math.sin(t / 900) > 0 ? 20 * Math.sin(t / 50) : 0; } };
+      const r = new R.Robot(partie, moi, 0.3 + Math.random() * 0.5);
+      let bas = false, x = 80, y = 45;
+      r.leve = oui => { if (r.cache === !oui) return; r.cache = !oui; bas = !oui; };
+      r.viser = (a, b) => { x = a; y = b; };
+      r.gachette = (b, t) => { if (b) appuie('feu', f.armes[f.en] === 'arc' ? 0 : 70); else document.querySelector('.touche[data-id="feu"]').dispatchEvent(new PointerEvent('pointerup', { pointerId: 7, bubbles: true })); };
+      r.changer = () => appuie('change');
+      return { joue(t) { main.force = 0; if (partie.phase !== 'combat') { main.q = vers(80, 45); return; } r.joue(t); main.q = bas ? comme.viseur(0, -40) : vers(x, y); } };
+    },
     // Au duel, une vraie fausse main fait les gestes (main-sabre.js), et c'est la télé qui doit les reconnaître.
     duel: (R, partie, moi, main, { Main }) => {
       const m = window.faux.main || (window.faux.main = new Main(Math.random, 0.4 + Math.random() * 0.6));

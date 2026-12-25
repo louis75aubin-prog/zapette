@@ -84,7 +84,7 @@ export function creerEssai() {
     },
 
     get partie() { return partie; },
-    scores() { return joueurs.map(e => ({ id: e.j.id, points: Math.round(e.justes / COMBIEN * 100), texte: `${e.justes} sur ${COMBIEN}, compris en ${Math.round(mediane(e.delais))} ms` })); },
+    scores() { return joueurs.map(e => ({ id: e.j.id, points: Math.round(e.justes / COMBIEN * 100), texte: `${e.justes} sur ${COMBIEN}, ${Math.round(mediane(e.delais))} ms` })); },
     verdict() { return 'Essai des gestes'; },
     arreter() { fini = true; outils.voix.chut(); scene.className = ''; scene.textContent = ''; },
   };

@@ -2,7 +2,8 @@
 import { PERSONNAGES } from '../../js/personnages.js';
 import { Toile, Eclats, coins, ecrit, visage, borne, doux } from '../../js/toile.js';
 import { panneau, partis } from '../../js/panneau.js';
-import { Combat, File, Robot, REGLAGES } from './partie.js';
+import { File } from '../../js/file.js';
+import { Combat, Robot, REGLAGES } from './partie.js';
 import { Sabre } from './gestes.js';
 import { fond, eventail, corps, anime, silhouette, SOL, FONDS } from './dessin.js';
 import { creerEssai } from './essai.js';
@@ -61,7 +62,7 @@ function creerDuel() {
 
   // Un nouveau duel entre ceux qui sont en tête de la file.
   function installe(t) {
-    combat = new Combat(file.duo, { touches: file.touchesPourGagner, retard: outils.retard });
+    combat = new Combat(file.duo, { touches: file.pourGagner, retard: outils.retard });
     duo = file.duo.map((id, i) => corps(nom(id), i));
     robots = duo.filter(b => b.j.robot).map(b => new Robot(combat, b.j.id, { adresse: 0.35, audace: 0.35, reaction: 480 }));
     camera = { x: 80, y: 45, z: 1 };
@@ -282,7 +283,7 @@ function creerDuel() {
       eclats.avance(e);
       eclats.dessine(c);
       if (etape === 'combat') for (const b of duo) {
-        const autre = duo.find(x => x !== b), a = combat.f.get(autre.j.id).attaque, u = a ? borne((t - a.quand) / (a.impact + combat.retard - a.quand), 0, 1) : 0;
+        const autre = duo.find(x => x !== b), a = combat.f.get(autre.j.id).attaque, u = a ? borne((t - a.quand) / (a.impact - a.quand), 0, 1) : 0;
         b.eclat = Math.max(0, (b.eclat || 0) - ecart / 380);
         const garde = combat.gardeA(combat.f.get(b.j.id), t).cote;
         eventail(c, b.base - b.s * 5, SOL - 42, 8.2, b.j.place, garde, a ? a.cote : null, u, b.eclat);
