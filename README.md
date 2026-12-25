@@ -21,26 +21,45 @@ La télé et les téléphones doivent être sur le même Wi-Fi. Touches utiles s
 
 AirPlay et Chromecast affichent l'image avec un peu de retard. Le réglage « Ma télé est en AirPlay ou en Chromecast », dans « Sur la télé », laisse alors plus de temps pour réagir.
 
-## 1, 2, 3, soleil
+## Les jeux
 
-Secoue pour avancer, et ne bouge plus d'un poil quand le soleil regarde. Pris : retour au départ.
+Chacun tient en une phrase et se rejoue d'un bouton. Une manche dure moins de deux minutes ; quand le gagnant reste, plusieurs manches s'enchaînent, une par joueur au plus. Seul devant la télé, on joue contre des robots (sauf à « 1, 2, 3, soleil »).
 
-- Le rythme change à chaque tour, jamais deux fois de suite le même. À partir du troisième tour, le soleil essaie de piéger : « Abeille ! », « Sommeil ! ».
-- Une partie dure environ une minute, et jamais plus de deux.
-- **Équité entre téléphones.** Chaque téléphone est réglé au départ, pendant qu'on le tient immobile. On juge un geste à l'heure où la main l'a fait, pas à l'heure où la télé le reçoit : un Wi-Fi lent ne fait perdre personne. Secouer deux fois plus fort fait avancer moins de 1,3 fois plus vite.
-- On a 0,7 seconde pour s'arrêter après le début de « Soleil ! », et 0,35 seconde de plus en AirPlay.
-- Vérifié avec cinq sortes de téléphones simulés : la même secousse donne la même avance à 6 % près. **Pas encore comparé sur de vrais iPhone et Android.**
+| Jeu | Le geste | Joueurs |
+| --- | --- | --- |
+| **Course de fusées** | Pencher le téléphone comme un volant. Le premier sur la Lune gagne. | 1 à 8 |
+| **Course de voitures** | Pencher pour tourner, trois tours, trois circuits : la plage, la forêt, la ville. | 1 à 8 |
+| **Arsenal** | Viser avec le téléphone et toucher Feu. Le baisser pour se cacher et recharger. | 1 à 8 |
+| **Duel au sabre** | Le téléphone est un sabre : trois frappes, trois gardes. Le gagnant reste, les autres attendent leur tour. | 1 à 8, deux à la fois |
+| **1, 2, 3, soleil** | Secouer pour avancer, ne plus bouger quand le soleil regarde. | 1 à 8 |
 
-Ce qu'on sent dans la main : Android vibre. L'iPhone ne laisse pas une page web faire vibrer le téléphone : il joue un son grave et l'écran réagit.
+**Tiens bien ton téléphone.** Au Duel, reste aussi à deux mètres des autres. Frapper fort ne rapporte rien : seuls comptent le bon geste et le bon moment.
+
+### Ce qui les rend justes
+
+- **On juge à l'heure du geste**, pas à l'heure où la télé le reçoit : un Wi-Fi lent ne fait perdre personne. En AirPlay ou en Chromecast, on juge ce que le joueur voyait à l'écran.
+- **Course de fusées.** Mille ciels tirés au hasard ont tous un passage. Le dernier est aspiré vers l'avant : personne ne sort de l'image.
+- **Arsenal.** Cinq armes : blaster, pompe, grenade, arc et sabre. Des robots se sont affrontés pour les équilibrer. Dans la vérification automatique, chacune gagne entre 47 et 54 % de ses duels, du débutant au bon joueur.
+- **Duel.** Avec une main simulée, 297 frappes sur 300 sont bien reconnues, 64 ms après le début du geste, et aucune frappe n'est inventée.
+- **1, 2, 3, soleil.** Chaque téléphone est réglé au départ, immobile. Avec cinq sortes de téléphones simulés, la même secousse donne la même avance à 6 % près. On a 0,7 seconde pour s'arrêter après le début de « Soleil ! ».
+
+**Tout cela vient de téléphones et de joueurs simulés.** Les réglages restent à confirmer sur de vrais iPhone et Android. Deux écrans d'essai sont là pour ça : « Essai de visée » dans Arsenal, et l'essai des gestes dans Duel. Ils donnent la précision et le délai de chacun.
+
+### Ce qu'on sent et ce qu'on entend
+
+Android vibre. L'iPhone ne laisse pas une page web faire vibrer le téléphone : il joue un son grave et l'écran réagit.
 
 La voix est celle de l'appareil, et seulement si elle parle sans Internet : les prénoms ne sortent pas de la pièce. Sans voix française, des sons la remplacent. La musique est fabriquée sur place.
 
 ## Où en est le projet
 
 - [x] V1, connexion : QR code, prénom, capteurs, personnages, délai mesuré, reconnexion.
-- [x] V2 : menu sur la télé, piloté par le téléphone du premier joueur, et premier jeu, 1, 2, 3, soleil.
-- [ ] Les jeux suivants, dans cet ordre : L'intrus ; La course ; Le plateau ; La bombe. Un jeu n'entre au menu que si le précédent a vraiment amusé.
-- [ ] Tournoi : les jeux s'enchaînent, scores et podium.
+- [x] V2 : menu sur la télé, piloté par le téléphone du premier joueur, et 1, 2, 3, soleil.
+- [x] V3 : course de fusées et course de voitures.
+- [x] Duel au sabre, étapes 1 à 5.
+- [x] Arsenal, étapes 1 à 5.
+- [ ] À essayer en vrai : iPhone et Android ensemble, sur une vraie télé.
+- [ ] Ensuite : L'intrus, Le plateau, La bombe, et le tournoi.
 
 ## Comment les téléphones trouvent la télé
 
@@ -92,7 +111,7 @@ Pas d'outil de construction ni de dépendance à installer : le dossier `web/` e
 
 | Dossier | Contenu |
 | --- | --- |
-| `web/js/` | La console : `ecran.js` (télé), `manette.js` (téléphone), `lien-*.js` (liaison directe et reconnexion), `relais.js` et `coffre.js` (mise en relation chiffrée), `gestes.js` (capteurs), `son.js`, `voix.js` et `sens.js` (ce qu'on entend et ce qu'on sent), `horloge.js` et `delai.js` (mesure) |
+| `web/js/` | La console : `ecran.js` (télé), `manette.js` (téléphone), `lien-*.js` (liaison directe et reconnexion), `relais.js` et `coffre.js` (mise en relation chiffrée), `gestes.js` (capteurs), `orientation.js` (volant et viseur), `toile.js` et `panneau.js` (dessin des jeux), `file.js` (le gagnant reste), `son.js`, `voix.js` et `sens.js` (ce qu'on entend et ce qu'on sent), `horloge.js` et `delai.js` (mesure) |
 | `web/jeux/` | Un dossier par jeu, tous avec les mêmes fonctions : voir [`web/jeux/LISEZMOI.md`](web/jeux/LISEZMOI.md) |
 | `essais/` | Serveur local et faux téléphones, jamais publiés |
 | `tests/` | Vérifications automatiques |
@@ -105,6 +124,6 @@ node --test tests/*.test.mjs
 node essais/serveur.mjs
 ```
 
-Puis http://localhost:8123/essais/parc.html?n=4&simule=joue&rate=0.1 ouvre l'écran et quatre faux téléphones qui jouent vraiment, en oubliant de s'arrêter une fois sur dix.
+Puis http://localhost:8123/essais/parc.html?n=4&simule=joue&rate=0.1 ouvre l'écran et quatre faux téléphones qui jouent vraiment, en oubliant de s'arrêter une fois sur dix. Ajoute `&jeu=arsenal&variante=2` pour ouvrir directement un jeu et sa variante, `&vue=tel` pour voir les téléphones en grand.
 
 Merci à [lean-qr](https://github.com/davidje13/lean-qr) (MIT) pour le QR code. L'effet de verre de la barre vient d'un script sous licence MIT, jointe dans `web/tiers/`.
