@@ -19,13 +19,14 @@ main { display: flex; height: 100vh; }
 .pied { position: absolute; bottom: 0; left: 0; right: 0; height: 12vh; padding-top: 1.6vh; text-align: center; background: var(--couleur); opacity: .3; color: var(--encre); overflow: hidden; }
 /* Place libre : la barre est là, mais en veilleuse. */
 .prise .colonne, .prise .pied { opacity: 1; }
+.prise .pied { box-shadow: 0 -2px 0 var(--couleur); } /* cache le raccord entre les deux morceaux de la barre */
 .porteur { position: absolute; bottom: 11.2vh; left: 0; right: 0; z-index: 1; }
 .porteur .perso { width: 88%; margin: 0 auto; }
 .titre { height: 4.6vh; line-height: 4.6vh; font-size: 2.3vw; white-space: nowrap; }
 .nom { display: inline-block; font-weight: 800; font-stretch: 75%; }
 .mesure { display: block; font-size: 2.4vh; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* Un joueur parti garde sa place : sa barre s'éteint et son personnage dort. */
-.absente .colonne, .absente .pied { background: #8A9096; }
+.absente .colonne, .absente .pied { background: #8A9096; box-shadow: none; }
 .absente .corps { fill: #B9BEC2; }
 .absente .yeux-ouverts { display: none; }
 .absente .yeux-fermes { display: inline; }
