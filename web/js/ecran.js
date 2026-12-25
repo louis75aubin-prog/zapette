@@ -118,6 +118,7 @@ function lance(idJeu) {
   if (etat === 'jeu' || !table.presents) return;
   const jeu = JEUX.find(m => m.fiche.id === idJeu);
   if (!jeu) return;
+  if (!$('voile-feuille').hidden) feuille(false); // on lance depuis un téléphone : l'aide ne doit pas cacher la partie
   if (module) module.arreter();
   const rejoue = dejaJoue && dernier === idJeu;
   dernier = idJeu;

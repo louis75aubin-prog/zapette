@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { Partie, REGLAGES } from '../web/jeux/soleil/partie.js';
 import { Secousses } from '../web/js/gestes.js';
 
@@ -163,4 +164,10 @@ test('soleil : rythme imprévisible, jamais deux fois le même de suite', () => 
   }
   assert.ok(Math.max(...fins) - Math.min(...fins) > 2500);
   assert.ok(REGLAGES.duree <= 105000);
+});
+
+test('affichage : le nom de style de la scène ne sert à rien d’autre, sinon son fond cache les joueurs', () => {
+  const code = readFileSync(new URL('../web/jeux/soleil/soleil.js', import.meta.url), 'utf8');
+  assert.equal((code.match(/className = 'soleil'/g) || []).length, 1);
+  assert.ok(!/class(Name)?=["'`][^"'`]*\bsoleil\b/.test(code) && !/dit\([^)]*, *'soleil'/.test(code) && !/classList\.(add|toggle)\('soleil'/.test(code));
 });

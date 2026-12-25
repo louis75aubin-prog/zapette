@@ -62,9 +62,9 @@ export function creer() {
   const nomDe = i => coureurs.get(i).j.prenom;
   const liste = noms => (noms.length < 2 ? noms.join('') : noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1]);
 
-  function dit(texte, classe = '') {
+  function dit(texte) {
     mot.textContent = texte;
-    mot.className = 'mot ' + classe;
+    mot.className = 'mot';
     void mot.offsetWidth;
     mot.classList.add('surgit');
   }
@@ -93,7 +93,7 @@ export function creer() {
     },
     mot(f) {
       const debit = Math.max(0.75, Math.min(1.7, 620 / f.ecart));
-      if (f.piege) { dit(f.mot, 'piege'); outils.voix.dis(f.mot, { debit: 1.15, hauteur: 1.25 }); return; }
+      if (f.piege) { dit(f.mot); outils.voix.dis(f.mot, { debit: 1.15, hauteur: 1.25 }); return; }
       dit(f.mot);
       outils.son.effet(f.mot.toLowerCase());
       outils.voix.dis(f.mot, { debit, hauteur: 1.1 });
@@ -106,7 +106,7 @@ export function creer() {
     soleil() {
       outils.son.silence();
       if (!outils.voix.existe()) outils.son.effet('gong');
-      dit('Soleil !', 'soleil');
+      dit('Soleil !');
       scene.classList.add('alerte');
       humeur('regarde');
       telephones('stop' + partie.manche, () => ({ fond: 'nuit', titre: 'Plus un geste', texte: 'Le soleil te regarde.', bouge: false }));
