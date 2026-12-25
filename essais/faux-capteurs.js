@@ -57,6 +57,22 @@
   const jeux = {
     fusee: (R, partie, moi, main) => new R.Robot(Object.create(partie, { incline: { value: (id, a) => { main.q = comme.volant(a); } }, turbo: { value: () => appuie('turbo') } }), moi, 0.35 + Math.random() * 0.4),
     voiture: (R, partie, moi, main) => new R.Robot(Object.create(partie, { incline: { value: (id, a) => { main.q = comme.volant(a); } }, objet: { value: () => { appuie('objet'); return null; } } }), moi, 0.35 + Math.random() * 0.5),
+    // Au duel, une vraie fausse main fait les gestes (main-sabre.js), et c'est la télé qui doit les reconnaître.
+    duel: (R, partie, moi, main, { Main }) => {
+      const m = window.faux.main || (window.faux.main = new Main(Math.random, 0.4 + Math.random() * 0.6));
+      if (partie.essai) { let vu = -1; return { joue(t) { const d = partie.demande(); if (d && d[0] !== vu) { vu = d[0]; setTimeout(() => m.frappe(d[1]), 250 + Math.random() * 200); } main.q = d || vu >= 0 ? m.a(t) : m.versLaTele(); } }; }
+      if (!partie.f.has(moi)) return { joue(t) { main.q = m.a(t); main.force = Math.sin(t / 900) > 0 ? 20 * Math.sin(t / 50) : 0; } };
+      const r = new R.Robot(partie, moi, { adresse: 0.3 + Math.random() * 0.6, audace: Math.random() });
+      let pret = false;
+      return { joue(t) {
+        main.force = 0;
+        if (partie.phase === 'attente') { main.q = m.versLaTele(); return; }
+        if (!pret) { pret = true; m.p = [0, 0.99, 0.1]; m.garde('haut'); }
+        const o = r.joue(t);
+        if (o && o.garde) m.garde(o.garde, 170); else if (o) { m.frappe(o.frappe); window.faux.frappes = (window.faux.frappes || 0) + 1; }
+        main.q = m.a(t);
+      } };
+    },
   };
   let suivie = null, robot = null, mainRobot = null;
   const joueAuJeu = () => {
@@ -65,7 +81,7 @@
     if (partie !== suivie) {
       suivie = partie; robot = null; mainRobot = { q: comme.volant(0), force: 0 };
       const j = z.table.places.find(x => x && x.prenom === p.get('prenom')), nom = z.jeu;
-      if (j && jeux[nom]) import(`/jeux/${nom}/partie.js`).then(R => { robot = jeux[nom](R, partie, j.id, mainRobot); });
+      if (j && jeux[nom]) Promise.all([import(`/jeux/${nom}/partie.js`), import('/essais/main-sabre.js')]).then(([R, M]) => { robot = jeux[nom](R, partie, j.id, mainRobot, M); });
     }
     if (robot) robot.joue(window.parent.frames.tele.performance.now());
     return true;

@@ -1,0 +1,5 @@
+/* Tout est dessiné sur la toile : il ne reste que la couleur de fond, le temps de la première image. */
+#scene.duel { background: #FF7A45; }
+/* Les phrases tiennent entre les deux tableaux, au-dessus des têtes. */
+.duel .p-phrase { left: 0; right: 0; width: auto; top: 5vh; padding: 0 29vw; text-align: center; font-size: 6.4vh; line-height: 1.12; }
+.duel .p-grand { left: 0; right: 0; top: 15vh; text-align: center; font-size: 15vh; text-shadow: 0 .6vh 3vh rgba(0, 0, 0, .35); }

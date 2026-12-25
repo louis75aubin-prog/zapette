@@ -277,6 +277,7 @@ async function demarre() {
 
   let avant = performance.now(), image = 16.7;
   requestAnimationFrame(function tour() {
+    requestAnimationFrame(tour); // d'abord : si une image se passe mal, la suivante vient quand même
     const t = performance.now(), ecart = Math.min(100, t - avant);
     avant = t;
     if (ecart > 4 && ecart < 40) image += (ecart - image) * 0.05;
@@ -284,7 +285,6 @@ async function demarre() {
     // Ce qu'on vient de dessiner part à l'écran à l'image suivante : on compte aussi cette attente.
     for (const g of enAttente) { const d = delais.get(g.id); if (d) d.ajoute(g.recuA - g.quand, t + image - g.quand); }
     enAttente = [];
-    requestAnimationFrame(tour);
   });
 
   let meneur = null;
