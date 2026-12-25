@@ -83,15 +83,16 @@
       main.q = comme.volant(0);
       const clic = x => x && !x.disabled && x.getAttribute('aria-disabled') !== 'true' && (x.click(), true), quoi = (s, texte) => [...document.querySelectorAll(s)].find(b => b.textContent.trim().startsWith(texte));
       const pointe = (e, type, x, y, id) => e && e.dispatchEvent(new PointerEvent(type, { pointerId: id, bubbles: true, clientX: x, clientY: y }));
-      let tenu = false, agit = false, court = false, tape = 0;
+      let agit = false, court = false, tape = 0;
       const relais = Object.create(partie, {
         pret: { value: () => { if (Math.random() < 0.02) clic(quoi('.c-gros', 'Je suis prêt')); } },
         bouge: { value: (id, x, y, vite) => {
           const m = document.querySelector('.c-manche'), b = m && m.getBoundingClientRect(), cx = b && b.left + b.width / 2, cy = b && b.top + b.height / 2;
-          if (!b || !b.width) { tenu = false; return; }
+          if (!b || !b.width) return;
+          const tenu = m.classList.contains('tenu'); // un panneau qui s'ouvre fait lâcher le manche : il faut reposer le pouce
           if (!!vite !== court) { court = !!vite; pointe(document.querySelector('.c-courir'), court ? 'pointerdown' : 'pointerup', 0, 0, 8); }
-          if (!x && !y) { if (tenu) { pointe(m, 'pointerup', cx, cy, 9); tenu = false; } return; }
-          if (!tenu) { pointe(m, 'pointerdown', cx, cy, 9); tenu = true; }
+          if (!x && !y) { if (tenu) { pointe(m, 'pointerup', cx, cy, 9); } return; }
+          if (!tenu) pointe(m, 'pointerdown', cx, cy, 9);
           pointe(m, 'pointermove', cx + x * 58, cy + y * 58, 9);
         } },
         agit: { value: (id, oui) => { if (oui === agit && (!oui || document.querySelector('.c-agir.bas'))) return; agit = oui; pointe(document.querySelector('.c-agir'), oui ? 'pointerdown' : 'pointerup', 0, 0, 7); } },
@@ -103,7 +104,7 @@
         accuse: { value: (id, qui) => { const j = window.parent.frames.tele.zapette.table.joueur(qui); clic(quoi('.c-choix', j ? j.prenom : 'Personne')); } },
         partage: { value: (id, quoi2) => clic(quoi('.c-gros', quoi2 === 'trahir' ? 'Trahir' : 'Partager')) },
       });
-      return new M.RobotCasse(relais, moi, 0.4 + Math.random() * 0.5, Math.random, partie);
+      return (window.faux.robot = new M.RobotCasse(relais, moi, 0.4 + Math.random() * 0.5, Math.random, partie));
     },
     // Au duel, une vraie fausse main fait les gestes (main-sabre.js), et c'est la télé qui doit les reconnaître.
     duel: (R, partie, moi, main, { Main }) => {

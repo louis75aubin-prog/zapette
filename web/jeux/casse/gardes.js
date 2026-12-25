@@ -12,6 +12,7 @@ export class Garde {
     this.x = ronde[0].x; this.y = ronde[0].y; this.a = 0;
     this.etape = 0; this.pause = ronde[0].pause; this.etat = 'ronde'; this.but = null; this.regarde = 0; this.vite = 1;
     this.champs = [];
+    this.retours = []; // les mêmes chemins, depuis une salle qui était fermée au départ
   }
 
   // Va voir ce qui se passe là-bas.
@@ -42,6 +43,10 @@ export class Garde {
       }
       if (!this.champs[this.etape]) this.champs[this.etape] = champ(this.plan, ici.x, ici.y);
       vers = suit(this.plan, this.champs[this.etape], this.x, this.y);
+      if (vers.reste === Infinity) { // entré par une porte percée après coup : son chemin d'origine ne sait pas en sortir
+        if (!this.retours[this.etape]) this.retours[this.etape] = champ(this.plan, ici.x, ici.y);
+        vers = suit(this.plan, this.retours[this.etape], this.x, this.y);
+      }
       if (Math.hypot(ici.x - this.x, ici.y - this.y) < 1.2) { this.pause = ici.pause; if (!this.pause) this.etape = (this.etape + 1) % this.ronde.length; return; }
     } else {
       vers = suit(this.plan, this.but.champ, this.x, this.y);

@@ -61,7 +61,7 @@ La télé montre le musée vu du dessus, le chrono et l'alarme. Le reste est ré
 - **Course de fusées.** Mille ciels tirés au hasard ont tous un passage. Le dernier est aspiré vers l'avant : personne ne sort de l'image.
 - **Arsenal.** Cinq armes : blaster, pompe, grenade, arc et sabre. Des robots se sont affrontés pour les équilibrer. Dans la vérification automatique, chacune gagne entre 47 et 54 % de ses duels, du débutant au bon joueur.
 - **Duel.** Avec une main simulée, 297 frappes sur 300 sont bien reconnues, 64 ms après le début du geste, et aucune frappe n'est inventée.
-- **Le Casse.** 120 musées tirés au hasard sont tous faisables sans être vu. Des équipes simulées réussissent environ une fois sur deux : de 42 à 71 % selon le nombre de joueurs, mesuré sur 24 parties chacun.
+- **Le Casse.** 120 musées tirés au hasard sont tous faisables sans être vu. Des équipes simulées réussissent plus d'une fois sur deux : de 42 à 79 % selon le nombre de joueurs (2, 3, 4, 5, 6 et 8), mesuré sur 24 parties chacun, donc à 20 points près.
 - **1, 2, 3, soleil.** Chaque téléphone est réglé au départ, immobile. Avec cinq sortes de téléphones simulés, la même secousse donne la même avance à 6 % près. On a 0,7 seconde pour s'arrêter après le début de « Soleil ! ».
 
 **Tout cela vient de téléphones et de joueurs simulés.** Les réglages restent à confirmer sur de vrais iPhone et Android. Deux écrans d'essai sont là pour ça : « Essai de visée » dans Arsenal, et l'essai des gestes dans Duel. Ils donnent la précision et le délai de chacun.

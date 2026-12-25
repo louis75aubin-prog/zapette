@@ -214,3 +214,14 @@ test('casse : à la fin, le téléphone ne dit « Gagné ! » qu’à ceux qui o
   const p = cree(5, 3); p.commence(); p.alerte(100); passe(p, 0.1);
   for (const id of p.ids) assert.equal(titres(p)[id], id === p.taupe ? 'Gagné !' : 'Perdu !');
 });
+test('casse : un garde entré dans la salle du coffre en ressort et reprend sa ronde', () => {
+  for (const graine of [1, 2, 3, 4, 5]) {
+    const p = cree(4, graine), { plan } = p;
+    p.commence();
+    passe(p, 40); // chaque garde a déjà appris sa ronde, portes fermées
+    for (const d of plan.portes) if (d.genre === 'blindee') d.ouverte = true;
+    p.gardes.forEach(g => { g.x = plan.coffre.x; g.y = plan.coffre.y + 5; g.etat = 'ronde'; g.but = null; g.pause = 0; });
+    passe(p, 14);
+    for (const g of p.gardes) assert.notEqual(salleDe(plan, g.x, g.y), plan.salleCoffre, `musée ${graine} : le garde ${g.i} est resté dans la salle du coffre`);
+  }
+});

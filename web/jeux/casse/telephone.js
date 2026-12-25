@@ -75,9 +75,12 @@ export function creer(boite, { dit, sens }) {
     b.addEventListener('pointerdown', ev => { ev.preventDefault(); if (d !== null || b.getAttribute('aria-disabled') === 'true') return; try { b.setPointerCapture(ev.pointerId); } catch (x) { /* doigt déjà parti */ } d = ev.pointerId; b.classList.add('bas'); sens('touche'); quand(true); });
     const fin = ev => { if (ev.pointerId !== d) return; d = null; b.classList.remove('bas'); quand(false); };
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, fin);
+    return () => { if (d === null) return; d = null; b.classList.remove('bas'); quand(false); };
   };
-  tenir(bCourir, oui => { court = oui; envoieManche(true); });
-  tenir(bAgir, oui => dit({ a: oui ? 1 : 0 }));
+  const lacheCourir = tenir(bCourir, oui => { court = oui; envoieManche(true); });
+  const lacheAgir = tenir(bAgir, oui => dit({ a: oui ? 1 : 0 }));
+  // La télé arrête tout quand un panneau s'ouvre ou qu'une action finit : un bouton ne doit pas rester enfoncé pour rien.
+  const lacheTout = () => { if (doigt !== null) lache(); lacheCourir(); lacheAgir(); };
   racine.addEventListener('contextmenu', ev => ev.preventDefault());
 
   // --- La carte ---
@@ -305,10 +308,11 @@ export function creer(boite, { dit, sens }) {
     astuce.hidden = carte.hidden || !!v || !!(e.systeme && e.systeme.question);
     pad.hidden = !v || !!v.code;
     racine.classList.toggle('a-carte', !carte.hidden); racine.classList.toggle('a-pad', !!v);
-    if (pad.hidden && doigt !== null) lache();
+    if (pad.hidden) lacheTout();
     if (v) {
       const a = v.action;
       bAgir.setAttribute('aria-disabled', !a || v.surchauffe);
+      if (!a || v.surchauffe) lacheAgir();
       nomAgir.textContent = v.surchauffe ? 'Trop chaud' : a ? a.nom : 'Agir';
       texteAgir.textContent = v.surchauffe ? 'Attends un peu' : a ? a.texte : 'Approche-toi de quelque chose';
       jauge.style.transform = `scaleX(${a ? a.fait : 0})`;
@@ -332,7 +336,7 @@ export function creer(boite, { dit, sens }) {
     dessus.textContent = '';
     dessus.hidden = !nom;
     if (nom) { const f = fabrique(); dessus.append(f); if (meme) f.scrollTop = place; }
-    if (nom && doigt !== null) lache();
+    if (nom) lacheTout();
   }
 
   requestAnimationFrame(function tour(t) { if (!actif) return; requestAnimationFrame(tour); if (doigt !== null) envoieManche(false); peint(t); });
