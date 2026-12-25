@@ -1,0 +1,29 @@
+@font-face {
+  font-family: 'Bricolage';
+  src: url(polices/bricolage.woff2) format('woff2');
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+/* La mire : le gris et le quadrillage blanc des écrans de réglage d'autrefois. */
+:root {
+  --mire: #5F656B;
+  --trait: rgba(255, 255, 255, .2);
+  --encre: #14161A;
+  --blanc: #F4F4EF;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { height: 100%; background: var(--mire); }
+body { font-family: 'Bricolage', system-ui, sans-serif; color: #fff; height: 100%; }
+h1, h2 { font-weight: 800; font-stretch: 75%; line-height: 1; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
+
+.perso { display: block; overflow: visible; transform-origin: 50% 90%; stroke: var(--encre); stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.perso .jambes, .perso .bras { stroke-width: 9; }
+.perso .corps { stroke-width: 7; }
+.perso .oeil { fill: #fff; stroke-width: 4; }
+.perso .pupille { fill: var(--encre); stroke: none; }
+.perso .bouche, .perso .yeux-fermes { stroke-width: 5; }
+.perso .yeux-fermes { display: none; }

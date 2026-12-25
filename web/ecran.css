@@ -1,0 +1,55 @@
+body {
+  overflow: hidden;
+  background-image: linear-gradient(var(--trait) 2px, transparent 2px), linear-gradient(90deg, var(--trait) 2px, transparent 2px);
+  background-size: 6.25vw 6.25vw;
+  background-position: -1px -1px;
+}
+main { display: flex; height: 100vh; }
+
+.accueil { width: 33vw; padding: 5vh 0 0 4vw; flex: none; }
+.accueil h1 { font-size: 13vh; letter-spacing: -.02em; }
+.disque { width: 27vw; height: 27vw; max-width: 54vh; max-height: 54vh; margin: 3vh 0; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+.disque svg { width: 62%; height: 62%; fill: var(--encre); }
+#consigne { font-size: 3.6vh; line-height: 1.2; font-weight: 600; max-width: 27vw; }
+#panne { margin-top: 1.5vh; padding: 1.4vh 1.6vh; font-size: 2.6vh; line-height: 1.25; background: var(--encre); max-width: 28vw; }
+
+.salon { flex: 1; display: flex; padding-right: 3vw; }
+.barre { position: relative; width: 12.5%; height: 100vh; }
+.colonne { position: absolute; bottom: 12vh; left: 0; right: 0; height: 46vh; transform: scaleY(.09); transform-origin: bottom; background: var(--couleur); opacity: .3; }
+.pied { position: absolute; bottom: 0; left: 0; right: 0; height: 12vh; padding-top: 1.6vh; text-align: center; background: var(--couleur); opacity: .3; color: var(--encre); overflow: hidden; }
+/* Place libre : la barre est là, mais en veilleuse. */
+.prise .colonne, .prise .pied { opacity: 1; }
+.porteur { position: absolute; bottom: 11.2vh; left: 0; right: 0; z-index: 1; }
+.porteur .perso { width: 88%; margin: 0 auto; }
+.titre { height: 4.6vh; line-height: 4.6vh; font-size: 2.3vw; white-space: nowrap; }
+.nom { display: inline-block; font-weight: 800; font-stretch: 75%; }
+.mesure { display: block; font-size: 2.4vh; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Un joueur parti garde sa place : sa barre s'éteint et son personnage dort. */
+.absente .colonne, .absente .pied { background: #8A9096; }
+.absente .corps { fill: #B9BEC2; }
+.absente .yeux-ouverts { display: none; }
+.absente .yeux-fermes { display: inline; }
+
+#delai, #plein { position: fixed; top: 4vh; font-size: 2.4vh; font-weight: 600; }
+#delai { left: 36vw; font-variant-numeric: tabular-nums; }
+#delai b { font-size: 3.4vh; }
+#plein { right: 3vw; text-decoration: underline; text-underline-offset: .2em; }
+:fullscreen #plein { display: none; }
+#details { position: fixed; top: 11vh; left: 36vw; right: 3vw; z-index: 2; background: var(--encre); border-collapse: collapse; font-size: 2.1vh; font-variant-numeric: tabular-nums; }
+#details caption { background: var(--encre); padding: 1.6vh 1.6vh .6vh; text-align: left; font-weight: 600; }
+#details th, #details td { padding: .7vh 1.6vh; text-align: right; }
+#details th { font-weight: 400; vertical-align: bottom; }
+#details th:nth-child(2), #details td:nth-child(2) { text-align: left; }
+
+/* Écran plus haut que large (ordinateur en petite fenêtre) : l'accueil passe au-dessus. */
+@media (max-aspect-ratio: 1/1) {
+  main { flex-direction: column; }
+  .accueil { width: auto; padding: 3vh 4vw 0; }
+  .accueil h1 { font-size: 8vh; }
+  .disque { width: 32vh; height: 32vh; margin: 2vh 0; }
+  #consigne, #panne { max-width: none; font-size: 2.4vh; }
+  .salon { position: fixed; bottom: 0; left: 0; right: 0; height: 100vh; padding: 0 3vw; pointer-events: none; }
+  .titre { font-size: 2.8vw; }
+  #delai { left: auto; right: 3vw; top: 9vh; }
+  #details { left: 3vw; }
+}

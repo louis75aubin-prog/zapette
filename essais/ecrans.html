@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Zapette, écrans du téléphone</title>
+<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:12px}iframe{border:0;width:390px;height:750px;zoom:.6}</style>
+<script>
+  // Les écrans du téléphone côte à côte, dont les pannes. Le code de salle est inventé : personne n'y répond.
+  const s = '#AAAAAAAAAAAAAAAAAAAAAA';
+  ['/manette/' + s, '/manette/?simule=immobile' + s, '/manette/?simule=refuse&prenom=Zoé' + s, '/manette/?simule=silence&prenom=Max' + s, '/manette/?simule=immobile&prenom=Inès' + s, '/manette/'].forEach((u, i) => {
+    const f = document.createElement('iframe');
+    f.name = 'e' + i; f.src = u; f.allow = 'screen-wake-lock';
+    document.write(''); document.documentElement.append(f);
+    if (i === 1) f.onload = () => { f.onload = null; const d = f.contentDocument; d.getElementById('champ').value = 'Alexandre'; d.querySelector('#formulaire button').click(); };
+  });
+</script>
+</html>

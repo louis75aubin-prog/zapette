@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Zapette, essai à plusieurs</title>
+<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px}iframe{border:0;background:#fff}#tele{width:100vw;height:56.25vw}.tel{width:390px;height:780px;zoom:.3}</style>
+<iframe id="tele" name="tele" src="/"></iframe>
+<script>
+  const prenoms = ['Louis', 'Zoé', 'Maxime', 'Alexandre', 'Inès', 'Jean-Baptiste', 'Noé', 'Capucine', 'Neuvième'];
+  const n = Number(new URLSearchParams(location.search).get('n')) || 2;
+  const tele = document.getElementById('tele');
+  tele.onload = () => { const attente = setInterval(() => {
+    const secret = tele.contentWindow.sessionStorage.getItem('zapette-salle');
+    if (!secret || !tele.contentWindow.zapette) return;
+    clearInterval(attente);
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('iframe');
+      f.className = 'tel'; f.allow = 'screen-wake-lock'; f.name = 'tel' + i;
+      f.src = `/manette/?simule=secoue&prenom=${encodeURIComponent(prenoms[i % 9])}#${secret}`;
+      document.body.append(f);
+    }
+  }, 50); };
+</script>
+</html>
