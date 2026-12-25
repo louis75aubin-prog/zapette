@@ -78,6 +78,33 @@
       r.changer = () => appuie('change');
       return { joue(t) { main.force = 0; if (partie.phase !== 'combat') { main.q = vers(80, 45); return; } r.joue(t); main.q = bas ? comme.viseur(0, -40) : vers(x, y); } };
     },
+    // Au Casse, tout se touche : le robot (robot-casse.js) se sert des vrais boutons du téléphone.
+    casse: (R, partie, moi, main, M) => {
+      main.q = comme.volant(0);
+      const clic = x => x && !x.disabled && x.getAttribute('aria-disabled') !== 'true' && (x.click(), true), quoi = (s, texte) => [...document.querySelectorAll(s)].find(b => b.textContent.trim().startsWith(texte));
+      const pointe = (e, type, x, y, id) => e && e.dispatchEvent(new PointerEvent(type, { pointerId: id, bubbles: true, clientX: x, clientY: y }));
+      let tenu = false, agit = false, court = false, tape = 0;
+      const relais = Object.create(partie, {
+        pret: { value: () => { if (Math.random() < 0.02) clic(quoi('.c-gros', 'Je suis prêt')); } },
+        bouge: { value: (id, x, y, vite) => {
+          const m = document.querySelector('.c-manche'), b = m && m.getBoundingClientRect(), cx = b && b.left + b.width / 2, cy = b && b.top + b.height / 2;
+          if (!b || !b.width) { tenu = false; return; }
+          if (!!vite !== court) { court = !!vite; pointe(document.querySelector('.c-courir'), court ? 'pointerdown' : 'pointerup', 0, 0, 8); }
+          if (!x && !y) { if (tenu) { pointe(m, 'pointerup', cx, cy, 9); tenu = false; } return; }
+          if (!tenu) { pointe(m, 'pointerdown', cx, cy, 9); tenu = true; }
+          pointe(m, 'pointermove', cx + x * 58, cy + y * 58, 9);
+        } },
+        agit: { value: (id, oui) => { if (oui === agit && (!oui || document.querySelector('.c-agir.bas'))) return; agit = oui; pointe(document.querySelector('.c-agir'), oui ? 'pointerdown' : 'pointerup', 0, 0, 7); } },
+        coupe: { value: (id, k) => !!clic(document.querySelector(`.c-laser[data-k="${k}"]`)) },
+        repond: { value: (id, mot) => !!clic(quoi('.c-mot', mot)) },
+        compose: { value: (id, code) => { code.forEach((n, i) => setTimeout(() => clic([...document.querySelectorAll('.c-chiffres button')].find(b => b.textContent === String(n))), i * 220)); return true; } },
+        pouvoir: { value: () => { const t = performance.now(); if (t < tape) return; tape = t + 4000; clic(quoi('.c-bas button', 'Mon dossier')); setTimeout(() => clic(document.querySelector('.c-pouvoir')), 900); setTimeout(() => clic(quoi('.c-ferme', 'Fermer')), 1500); } },
+        demandeVote: { value: () => { const t = performance.now(); if (t < tape) return; tape = t + 3000; clic(quoi('.c-bas button', 'Voter')); setTimeout(() => clic(quoi('.c-gros', 'Lancer le vote')), 600); } },
+        accuse: { value: (id, qui) => { const j = window.parent.frames.tele.zapette.table.joueur(qui); clic(quoi('.c-choix', j ? j.prenom : 'Personne')); } },
+        partage: { value: (id, quoi2) => clic(quoi('.c-gros', quoi2 === 'trahir' ? 'Trahir' : 'Partager')) },
+      });
+      return new M.RobotCasse(relais, moi, 0.4 + Math.random() * 0.5, Math.random, partie);
+    },
     // Au duel, une vraie fausse main fait les gestes (main-sabre.js), et c'est la télé qui doit les reconnaître.
     duel: (R, partie, moi, main, { Main }) => {
       const m = window.faux.main || (window.faux.main = new Main(Math.random, 0.4 + Math.random() * 0.6));
@@ -102,7 +129,7 @@
     if (partie !== suivie) {
       suivie = partie; robot = null; mainRobot = { q: comme.volant(0), force: 0 };
       const j = z.table.places.find(x => x && x.prenom === p.get('prenom')), nom = z.jeu;
-      if (j && jeux[nom]) Promise.all([import(`/jeux/${nom}/partie.js`), import('/essais/main-sabre.js')]).then(([R, M]) => { robot = jeux[nom](R, partie, j.id, mainRobot, M); });
+      if (j && jeux[nom]) Promise.all([import(`/jeux/${nom}/partie.js`), import('/essais/main-sabre.js'), import('/essais/robot-casse.js')]).then(([R, S, C]) => { const M = { Main: S.Main, RobotCasse: C.Robot }; robot = jeux[nom](R, partie, j.id, mainRobot, M); });
     }
     if (robot) robot.joue(window.parent.frames.tele.performance.now());
     return true;

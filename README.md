@@ -23,10 +23,11 @@ AirPlay et Chromecast affichent l'image avec un peu de retard. Le réglage « Ma
 
 ## Les jeux
 
-Chacun tient en une phrase et se rejoue d'un bouton. Une manche dure moins de deux minutes ; quand le gagnant reste, plusieurs manches s'enchaînent, une par joueur au plus. Seul devant la télé, on joue contre des robots (sauf à « 1, 2, 3, soleil »).
+Chacun tient en une phrase et se rejoue d'un bouton. Une manche dure moins de deux minutes (cinq au Casse) ; quand le gagnant reste, plusieurs manches s'enchaînent, une par joueur au plus. Seul devant la télé, on joue contre des robots (sauf au Casse et à « 1, 2, 3, soleil »).
 
 | Jeu | Le geste | Joueurs |
 | --- | --- | --- |
+| **Le Casse** (dès 15 ans) | Se parler : chaque téléphone a un rôle et des secrets. Voler le musée ensemble, sortir à temps. | 2 à 8 |
 | **Course de fusées** | Pencher le téléphone comme un volant. Le premier sur la Lune gagne. | 1 à 8 |
 | **Course de voitures** | Pencher pour tourner, trois tours, trois circuits : la plage, la forêt, la ville. | 1 à 8 |
 | **Arsenal** | Viser avec le téléphone et toucher Feu. Le baisser pour se cacher et recharger. | 1 à 8 |
@@ -35,12 +36,32 @@ Chacun tient en une phrase et se rejoue d'un bouton. Une manche dure moins de de
 
 **Tiens bien ton téléphone.** Au Duel, reste aussi à deux mètres des autres. Frapper fort ne rapporte rien : seuls comptent le bon geste et le bon moment.
 
+### Le Casse, plus en détail
+
+La télé montre le musée vu du dessus, le chrono et l'alarme. Le reste est réparti entre les téléphones.
+
+| Rôle | Ce qu'il fait | Ce que lui seul voit |
+| --- | --- | --- |
+| Infiltré | Vole les œuvres, compose le code, emporte le butin | Ce que son personnage peut faire |
+| Perceur | Perce les portes blindées et le coffre, sans faire chauffer la perceuse | La chaleur de sa perceuse |
+| Guetteur | Prévient les autres | Les gardes et leur lampe |
+| Hackeur | Coupe un laser à la fois, répond au système | Les lasers et la question du système |
+
+- **Les secrets.** Les quatre chiffres du code, la bonne sortie, l'œuvre piégée et les mots de passe sont partagés entre tous les joueurs.
+- **La taupe.** À partir de quatre joueurs, l'un d'eux veut tout faire rater. Un seul vote par partie, après 40 secondes.
+- **Le final.** Chacun choisit en secret : partager ou trahir. Un seul traître prend tout. Deux traîtres, et la police saisit tout.
+- **Trois variantes.** « Le casse » (tout), « Sans taupe », et « Une salle » (un voleur, les autres guettent), pour apprendre.
+- **Le nombre de joueurs.** À deux ou trois, chacun a plusieurs rôles. À partir de six, deux guetteurs ou deux hackeurs se partagent le musée.
+- **Le plan** est tiré au hasard à chaque partie. Avant de l'afficher, le programme cherche un trajet complet sans être vu ; s'il n'y en a pas, il en tire un autre.
+- **Si quelqu'un part**, ses rôles et ses secrets passent aux autres. Il les reprend en revenant.
+
 ### Ce qui les rend justes
 
 - **On juge à l'heure du geste**, pas à l'heure où la télé le reçoit : un Wi-Fi lent ne fait perdre personne. En AirPlay ou en Chromecast, on juge ce que le joueur voyait à l'écran.
 - **Course de fusées.** Mille ciels tirés au hasard ont tous un passage. Le dernier est aspiré vers l'avant : personne ne sort de l'image.
 - **Arsenal.** Cinq armes : blaster, pompe, grenade, arc et sabre. Des robots se sont affrontés pour les équilibrer. Dans la vérification automatique, chacune gagne entre 47 et 54 % de ses duels, du débutant au bon joueur.
 - **Duel.** Avec une main simulée, 297 frappes sur 300 sont bien reconnues, 64 ms après le début du geste, et aucune frappe n'est inventée.
+- **Le Casse.** 120 musées tirés au hasard sont tous faisables sans être vu. Des équipes simulées réussissent environ une fois sur deux : de 42 à 71 % selon le nombre de joueurs, mesuré sur 24 parties chacun.
 - **1, 2, 3, soleil.** Chaque téléphone est réglé au départ, immobile. Avec cinq sortes de téléphones simulés, la même secousse donne la même avance à 6 % près. On a 0,7 seconde pour s'arrêter après le début de « Soleil ! ».
 
 **Tout cela vient de téléphones et de joueurs simulés.** Les réglages restent à confirmer sur de vrais iPhone et Android. Deux écrans d'essai sont là pour ça : « Essai de visée » dans Arsenal, et l'essai des gestes dans Duel. Ils donnent la précision et le délai de chacun.
@@ -58,6 +79,7 @@ La voix est celle de l'appareil, et seulement si elle parle sans Internet : les 
 - [x] V3 : course de fusées et course de voitures.
 - [x] Duel au sabre, étapes 1 à 5.
 - [x] Arsenal, étapes 1 à 5.
+- [x] Le Casse, étapes 1 à 5.
 - [ ] À essayer en vrai : iPhone et Android ensemble, sur une vraie télé.
 - [ ] Ensuite : L'intrus, Le plateau, La bombe, et le tournoi.
 
@@ -83,6 +105,7 @@ Avec neuf téléphones d'un coup derrière la même box, shiftr.io a refusé des
 | Quoi | Où | Lisible par |
 | --- | --- | --- |
 | Prénom, mouvements | Du téléphone à la télé, en direct et chiffré | La télé seulement |
+| Au Casse : le rôle et les secrets d'un joueur | De la télé à son téléphone, en direct et chiffré | Ce téléphone seulement. Les autres ne les reçoivent jamais. |
 | Adresses pour se trouver | Par les trois relais, chiffrées | La télé et le téléphone. Les relais voient l'adresse Internet et du bruit. |
 | « Quelle est mon adresse ? » (STUN) | Google et Cloudflare | Eux : l'adresse Internet, rien du jeu |
 | Les pages du site | GitHub | GitHub : l'adresse Internet, comme pour tout site |

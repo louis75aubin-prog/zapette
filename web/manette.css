@@ -66,6 +66,9 @@ li::marker { font-weight: 600; color: var(--encre-2); }
 #jeu.a-touches .dit h2, #jeu.a-secret .dit h2 { font-size: 26px; }
 #jeu.a-touches .dit p, #jeu.a-secret .dit p { font-size: 16px; margin-top: 2px; }
 #jeu.a-secret #moi { display: none; }
+/* Un jeu peut apporter son propre écran de téléphone : il prend toute la place sous le prénom. */
+#ecran-jeu { flex: 1 1 0; min-height: 0; align-self: stretch; }
+#jeu.a-ecran #moi, #jeu.a-ecran .dit, #jeu.a-ecran #note-veille { display: none; }
 #secret { flex: 1 1 0; min-height: 0; align-self: stretch; display: flex; flex-direction: column; padding: 12px; border-radius: 30px; background: var(--surface); color: var(--encre); }
 #secret > div { flex: 1; min-height: 0; overflow: auto; touch-action: pan-y; }
 #secret > div button { display: block; width: 100%; min-height: 52px; padding: 6px 14px; margin-bottom: 6px; border-radius: 18px; background: var(--surface-2); text-align: left; }
@@ -106,6 +109,13 @@ li::marker { font-weight: 600; color: var(--encre-2); }
   .dit h2 { font-size: 34px; }
   .dit p { font-size: 17px; }
   #commandes { grid-column: 2; }
+  /* Au menu, la liste prend la hauteur qui reste, et « Jouer » est toujours visible. */
+  #jeu.a-commandes #commandes { grid-row: 2 / 4; align-self: stretch; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+  #jeu[data-mode=podium] #commandes { align-self: center; }
+  #jeu.a-commandes #choix { flex: 0 1 auto; min-height: 0; max-height: none; }
+  #jeu.a-commandes #commandes > :not(#choix) { flex: none; }
+  #jeu.a-commandes #moi { grid-row: 2; min-height: 0; }
+  #jeu.a-commandes .dit { grid-column: 1; grid-row: 3; }
   #touches, #secret { grid-column: 2; align-self: stretch; }
   /* Couché : ce qu'il faut lire à gauche, ce qu'il faut toucher à droite, sur toute la hauteur. */
   #jeu.a-secret { grid-template-columns: 1fr 2fr; }

@@ -1,0 +1,129 @@
+/* Le téléphone au Casse : un écran de surveillance, la nuit. Le dossier, lui, est en papier. */
+#jeu.a-ecran[data-fond=nuit] { background: #0C2629; color: #F4EBD6; justify-content: flex-start; padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+#jeu.a-ecran[data-fond=nuit] #son { visibility: visible; }
+.casse { height: 100%; display: flex; flex-direction: column; text-align: left; position: relative; }
+.casse > * { flex: none; margin-bottom: 8px; }
+.casse button { touch-action: none; }
+.c-haut { display: flex; align-items: baseline; justify-content: space-between; }
+.c-role { font-size: 24px; letter-spacing: -.025em; color: #F2B544; }
+.c-role.long { font-size: 19px; }
+.c-temps { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.c-temps.presse { color: #FF7A63; }
+.c-objectif { min-height: 21px; font-size: 16px; line-height: 1.3; font-weight: 500; }
+.c-objectif.danger { color: #FF8B76; font-weight: 700; }
+.c-carte { position: relative; width: 100%; height: calc((100vw - 24px) * .494); max-height: 44vh; }
+.c-carte canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
+
+.c-liste { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; align-content: start; touch-action: pan-y; }
+.c-liste > p, .c-liste > span { grid-column: 1 / 3; font-size: 16px; font-weight: 600; }
+.c-liste > span { font-weight: 500; font-size: 15px; color: #B9CFC9; }
+.c-laser, .c-mot { min-height: 52px; padding: 6px 10px; border-radius: 12px; background: #7E2A20; color: #FFE9E2; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.c-laser[aria-disabled=true] { opacity: .45; }
+.c-laser.coupe { background: #1F6B4A; color: #E6FFF1; }
+.c-mot { background: #F4EBD6; color: #12292B; font-size: 18px; }
+.c-mot:disabled { opacity: .4; }
+.c-liste.question { padding: 12px; border-radius: 16px; background: #7E2A20; align-content: center; }
+.c-liste.question > p { font-size: 20px; line-height: 1.25; }
+.c-liste.question > span { color: #FFD9CE; }
+.c-garde { padding: 10px 12px; border-radius: 12px; background: #184347; }
+.c-garde b { display: block; font-size: 18px; }
+.c-garde span { font-size: 15px; color: #B9CFC9; }
+.c-garde.e1 { background: #7A4A12; } .c-garde.e2 { background: #9B2C1D; }
+.c-garde.e1 span, .c-garde.e2 span { color: #FFE4CF; }
+
+.c-astuce { margin-top: auto; font-size: 15px; text-align: center; color: #B9CFC9; }
+.c-astuce ~ .c-bas { margin-top: 0; }
+/* Le pouce gauche marche, le droit agit : on garde les yeux sur la télé. */
+.c-pad { flex: 1 1 0; min-height: 0; display: flex; }
+.c-manche { flex: 1.45 1 0; position: relative; border-radius: 26px; background: #14393C; box-shadow: inset 0 0 0 2px #2B5F61; touch-action: none; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.c-manche i { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--couleur); box-shadow: 0 0 0 7px rgba(244, 235, 214, .16); }
+.c-aide { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font-size: 15px; color: #B9CFC9; pointer-events: none; }
+.c-manche.tenu .c-aide { visibility: hidden; }
+.c-manche.gele { opacity: .4; }
+.c-droite { flex: 1 1 0; min-width: 0; margin-left: 10px; display: flex; flex-direction: column; }
+.c-touche { position: relative; overflow: hidden; flex: 1 1 0; padding: 6px 8px; border-radius: 26px; background: #1D5055; color: #F4EBD6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.c-touche b, .c-touche span { position: relative; }
+.c-touche b { font-size: 24px; letter-spacing: -.02em; line-height: 1.15; }
+.c-touche span { font-size: 14px; line-height: 1.25; color: #CFE0DA; }
+.c-touche.bas { box-shadow: inset 0 0 0 4px #F4EBD6; }
+.c-agir { flex: 1.7 1 0; margin-bottom: 10px; background: #9A6410; }
+.c-agir i { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #D08E1F; transform: scaleX(0); transform-origin: 0 50%; }
+.c-agir span { color: #FFF1D6; }
+.c-agir::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 12px; background: #FF5442; transform: scaleX(var(--chaud, 0)); transform-origin: 0 50%; opacity: 0; }
+.c-agir.chauffe::after { opacity: 1; }
+.c-agir.brulant { box-shadow: inset 0 0 0 4px #FF5442; }
+.c-agir[aria-disabled=true] { background: #14393C; }
+.c-agir[aria-disabled=true] span { color: #B9CFC9; }
+
+.c-clavier { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.c-clavier p { font-size: 16px; font-weight: 600; text-align: center; }
+.c-cases { display: flex; justify-content: center; margin: 8px 0; }
+.c-cases b { width: 52px; height: 56px; margin: 0 5px; border-radius: 12px; background: #14393C; box-shadow: inset 0 0 0 2px #F2B544; font-size: 32px; line-height: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.c-chiffres { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; grid-gap: 8px; }
+.c-chiffres button { min-height: 44px; border-radius: 14px; background: #1D5055; color: #F4EBD6; font-size: 26px; font-weight: 600; }
+.c-chiffres button:active { background: #F2B544; color: #12292B; }
+.c-chiffres button:disabled { opacity: .4; }
+
+.c-bas { display: flex; margin-bottom: 0; margin-top: auto; }
+.c-bouton { flex: 1 1 0; min-height: 52px; border-radius: 14px; background: #F4EBD6; color: #12292B; font-size: 18px; font-weight: 700; }
+.c-bouton.second { flex: .6 1 0; margin-left: 8px; background: none; color: #F4EBD6; box-shadow: inset 0 0 0 2px #F4EBD6; }
+
+.c-dessus { position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: 0; z-index: 2; background: #0C2629; }
+.c-dessus > div { height: 100%; overflow: auto; touch-action: pan-y; display: flex; flex-direction: column; justify-content: flex-start; }
+.c-dessus > div > * { flex: none; }
+.c-dessus > div > * + * { margin-top: 12px; }
+.c-plein::before, .c-plein::after { content: ''; flex: 1 0 0; }
+.c-plein::before { margin: 0 !important; } .c-plein::after { flex-grow: 1.4; }
+.c-plein h2 { font-size: 34px; }
+.c-plein p { font-size: 18px; line-height: 1.35; }
+.c-plein .c-note { font-size: 16px; color: #B9CFC9; }
+.c-plein.rouge h2 { color: #FF8B76; }
+.c-gros { width: 100%; min-height: 60px; border-radius: 18px; background: #F2B544; color: #12292B; font-size: 21px; font-weight: 700; }
+.c-gros:disabled { background: #1D5055; color: #CFE0DA; }
+.c-gros.second { background: none; color: #F4EBD6; box-shadow: inset 0 0 0 2px #F4EBD6; }
+.c-gros.choix { min-height: 92px; background: #1D5055; color: #F4EBD6; font-size: 27px; }
+.c-gros.choix[aria-pressed=true], .c-choix[aria-pressed=true] { background: #F4EBD6; color: #12292B; }
+.c-choix { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; background: #1D5055; color: #F4EBD6; font-size: 19px; font-weight: 600; text-align: left; }
+.c-noms { display: grid; grid-gap: 8px; }
+.c-qui { display: flex; align-items: center; }
+.c-qui i { width: 22px; height: 22px; margin-right: 12px; border-radius: 50%; }
+
+.c-dessus > .c-papier { padding: 16px; border-radius: 6px 6px 16px 16px; background: #F4EBD6; color: #12292B; }
+.c-papier h2 { font-size: 26px; }
+.c-camp { padding: 10px 12px; border-radius: 10px; font-size: 16px; line-height: 1.3; background: #E4D7B8; }
+.c-fiche { padding-bottom: 10px; border-bottom: 1px solid #CDBE99; }
+.c-fiche span { display: block; font-size: 15px; font-weight: 500; color: #4D5B52; }
+.c-fiche b { font-size: 32px; line-height: 1.15; letter-spacing: -.02em; }
+.c-fiche b.long { font-size: 20px; }
+.c-fiche dl { display: grid; grid-template-columns: 1fr 1fr; margin-top: 4px; font-size: 17px; line-height: 1.5; }
+.c-fiche dd { margin: 0; font-weight: 700; }
+.c-pouvoir { min-height: 62px; padding: 8px 12px; border-radius: 14px; background: #12292B; color: #F4EBD6; text-align: left; }
+.c-pouvoir b { display: block; font-size: 18px; } .c-pouvoir span { font-size: 15px; color: #CFE0DA; }
+.c-pouvoir[aria-disabled=true] { background: #5B6A66; }
+.c-pouvoir[aria-disabled=true] span { color: #F4EBD6; }
+.c-ferme { min-height: 50px; border-radius: 14px; font-size: 18px; font-weight: 700; box-shadow: inset 0 0 0 2px #12292B; }
+
+@media (max-height: 700px) { .c-objectif { font-size: 15px; } .a-carte.a-pad .c-laser { min-height: 40px; font-size: 13px; } .a-carte.a-pad .c-liste { max-height: 24vh; flex: none; grid-gap: 5px; } .c-gros.choix { min-height: 72px; } }
+.a-carte.a-pad .c-liste { flex: none; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #jeu.a-ecran #ecran-jeu { grid-column: 1 / 3; grid-row: 2 / 4; min-height: 0; }
+  #jeu.a-ecran .tete { height: 34px; } #jeu.a-ecran #son { min-height: 34px; }
+  .casse { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto 1fr auto; grid-column-gap: 14px; }
+  .casse > * { margin-bottom: 6px; }
+  .c-haut { grid-column: 2; grid-row: 1; } .c-objectif { grid-column: 2; grid-row: 2; }
+  .c-carte { grid-column: 1; grid-row: 1 / 5; height: 100%; max-height: none; }
+  .c-astuce { display: none; }
+  .c-liste { grid-column: 2; grid-row: 3; grid-gap: 5px; } .c-laser { min-height: 40px; padding: 3px 6px; font-size: 13px; } .c-garde { padding: 5px 10px; }
+  .c-bas { grid-column: 2; grid-row: 4; }
+  .c-pad, .c-clavier { grid-column: 1; grid-row: 1 / 5; margin: 0; }
+  .c-noms, .c-plein.partage { grid-template-columns: 1fr 1fr; } .c-plein h2 { font-size: 28px; } .c-plein p { font-size: 16px; } .c-dessus > div > * + * { margin-top: 8px; }
+  .c-dessus > .c-papier { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 10px 20px; align-content: start; } .c-dessus > .c-papier > * { margin: 0; } .c-papier h2, .c-camp { grid-column: 1 / 3; }
+  .a-carte.a-pad { grid-template-columns: 1.1fr 1fr; }
+  .a-carte.a-pad .c-pad, .a-carte.a-pad .c-clavier { grid-column: 2; grid-row: 3; }
+  .a-carte.a-pad .c-carte { grid-row: 1 / 4; } .a-carte.a-pad .c-liste { grid-column: 1; grid-row: 4; max-height: 90px; }
+  .c-dessus { margin: 0; }
+  .c-clavier p { font-size: 14px; } .c-cases { margin: 4px 0; } .c-cases b { height: 40px; line-height: 40px; font-size: 24px; }
+  .c-chiffres { grid-template-columns: repeat(6, 1fr); }
+  .c-chiffres button { min-height: 0; }
+}

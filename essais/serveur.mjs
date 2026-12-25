@@ -12,7 +12,7 @@ createServer(async (q, r) => {
   const url = new URL(q.url, 'http://localhost');
   let chemin = normalize(decodeURIComponent(url.pathname));
   if (chemin.endsWith('/')) chemin += 'index.html';
-  const fichier = join(racine, chemin.startsWith('/essais/') ? '' : 'web', chemin);
+  const fichier = join(racine, /^\/(essais|web)\//.test(chemin) ? '' : 'web', chemin);
   try {
     let corps = await readFile(fichier);
     // Avec ?simule, la vraie page de la manette reçoit de faux capteurs avant son propre code.

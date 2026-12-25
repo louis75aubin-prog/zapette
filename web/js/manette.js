@@ -151,6 +151,31 @@ function secretChoix(c) {
   affiche();
 }
 
+// Un jeu peut avoir son propre écran de téléphone, rangé dans son dossier (telephone.js et telephone.css).
+// La manette le charge quand la télé le demande, et lui passe les messages dans les deux sens.
+let ecranJeu = null, nomEcran = '';
+const dit = d => ordre({ t: 'jeu', d });
+function chargeEcran(nom, essai = 0) {
+  if (nom === nomEcran && !essai) return;
+  if (ecranJeu) ecranJeu.arrete();
+  ecranJeu = null;
+  nomEcran = nom;
+  $('ecran-jeu').textContent = '';
+  $('ecran-jeu').hidden = !nom;
+  $('jeu').classList.toggle('a-ecran', !!nom);
+  if (!/^[a-z]+$/.test(nom)) return;
+  if (!document.getElementById('style-' + nom)) {
+    const l = document.createElement('link');
+    l.id = 'style-' + nom; l.rel = 'stylesheet'; l.href = `../jeux/${nom}/telephone.css`;
+    document.head.append(l);
+  }
+  import(`../jeux/${nom}/telephone.js${essai ? '?' + essai : ''}`).then(m => {
+    if (nomEcran !== nom || ecranJeu) return;
+    ecranJeu = m.creer($('ecran-jeu'), { dit, sens });
+    dit({ pret: true }); // la télé peut envoyer
+  }, () => { if (nomEcran === nom && essai < 8) setTimeout(() => { if (nomEcran === nom) chargeEcran(nom, essai + 1); }, 800); });
+}
+
 // Ce que la télé demande d'afficher. Le téléphone ne connaît aucun jeu : il montre un titre, une phrase et un fond.
 function vue(m) {
   const jeu = $('jeu'), fond = m.mode === 'jeu' ? m.fond : 'joueur';
@@ -160,9 +185,11 @@ function vue(m) {
   $('titre').textContent = m.titre || (m.mode === 'menu' ? 'Secoue pour essayer' : '');
   $('texte').textContent = m.texte || '';
   $('commandes').hidden = !m.chef;
+  $('jeu').classList.toggle('a-commandes', !!m.chef);
   $('agir-aussi').hidden = m.mode !== 'podium';
   touches(m.mode === 'jeu' && m.touches ? m.touches : []);
   secretChoix(m.mode === 'jeu' && m.choix ? m.choix : null);
+  chargeEcran(m.mode === 'jeu' && m.ecran ? m.ecran : '');
   const place = $('choix').scrollTop;
   $('choix').textContent = $('variantes').textContent = '';
   if (!m.chef) return;
@@ -218,6 +245,7 @@ async function joue(prenom) {
 
   const salue = () => {
     lien.dis({ t: 'bonjour', prenom });
+    if (ecranJeu) dit({ pret: true }); // après une coupure, la télé redit tout
     // Sans gyroscope, on peut piloter mais pas viser : la télé le sait et le dit au joueur.
     setTimeout(() => lien.dis({ t: 'capteurs', viser: capteurs.saitViser() }), 1500);
   };
@@ -229,6 +257,7 @@ async function joue(prenom) {
     surMessage(m) {
       if (m.t === 'vue') { vue(m); bouge = m.mode !== 'jeu' || m.bouge !== false; }
       if (m.t === 'sens') sens(m.effet);
+      if (m.t === 'jeu' && ecranJeu && m.d) ecranJeu.recoit(m.d);
       if (m.t === 'complet') { affiche('complet'); retente = setTimeout(salue, 3000); }
       if (m.t !== 'place' || !PERSONNAGES[m.place]) return;
       document.documentElement.style.setProperty('--couleur', PERSONNAGES[m.place].couleur);

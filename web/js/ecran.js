@@ -110,7 +110,7 @@ function vueDe(j, pilote) {
   }
   if (etat === 'podium') {
     const r = resultats.find(x => x.id === j.id);
-    return { t: 'vue', mode: 'podium', chef, titre: !r ? 'Partie finie' : r.rang === 1 ? 'Gagné !' : rang(r.rang), texte: chef ? '' : pilote ? `${pilote.prenom} peut relancer une partie.` : '' };
+    return { t: 'vue', mode: 'podium', chef, titre: !r ? 'Partie finie' : r.titre ? r.titre : r.rang === 1 ? 'Gagné !' : rang(r.rang), texte: chef ? '' : pilote ? `${pilote.prenom} peut relancer une partie.` : '' };
   }
   return { t: 'vue', mode: 'menu', chef, choisi, variante: modes[JEUX[choisi].fiche.id], jeux: chef ? JEUX.map(m => ({ nom: m.fiche.nom, regle: m.fiche.regle, modes: m.fiche.modes })) : [], texte: pilote ? `${pilote.prenom} lance la partie depuis son téléphone.` : '' };
 }
@@ -161,6 +161,7 @@ function lance(idJeu) {
     retard: $('retard').checked ? 350 : 0,
     robots: inventeRobots,
     montre(j, vue) { if (j.robot) return; vues.set(j.id, vue); lien.dis(j.id, { t: 'vue', mode: 'jeu', ...vue }); },
+    envoie(j, d) { if (!j.robot) lien.dis(j.id, { t: 'jeu', d }); },
     sens(j, effet) { if (!j.robot) lien.dis(j.id, { t: 'sens', effet }); },
     fini() { if (module === partie && etat === 'jeu') podium(); },
   });
@@ -190,7 +191,7 @@ function podium() {
   const bloc = (r, classe) => {
     const el = document.createElement('div');
     el.className = 'marche ' + classe;
-    el.innerHTML = `${dessine(r.j.place)}<div class="bloc"><span class="rang">${rang(r.rang)}</span><b></b><span class="resultat"></span></div>`;
+    el.innerHTML = `${dessine(r.j.place)}<div class="bloc"><span class="rang">${r.perdu ? '' : rang(r.rang)}</span><b></b><span class="resultat"></span></div>`;
     el.querySelector('b').textContent = r.j.prenom;
     el.querySelector('.resultat').textContent = r.texte;
     return el;
@@ -202,7 +203,7 @@ function podium() {
   if (trois) $('marches').append(bloc(trois, 'troisieme'));
   for (const r of resultats.slice(3)) {
     const li = document.createElement('li');
-    li.innerHTML = `${rang(r.rang)}${dessine(r.j.place)}<b></b><span class="resultat"></span>`;
+    li.innerHTML = `${r.perdu ? '' : rang(r.rang)}${dessine(r.j.place)}<b></b><span class="resultat"></span>`;
     li.querySelector('b').textContent = r.j.prenom;
     li.querySelector('.resultat').textContent = r.texte;
     $('suivants').append(li);
@@ -228,6 +229,7 @@ function duTelephone(id, m) {
   if (!j) return;
   if (m.t === 'capteurs') { j.vise = m.viser !== false; return; }
   if (etat !== 'jeu' || !module) return;
+  if (m.t === 'jeu' && module.message && m.d && typeof m.d === 'object') module.message(j, m.d);
   if (m.t === 'choix' && module.choix && Array.isArray(m.ids)) module.choix(j, m.ids.map(String));
   if (m.t === 'touche' && module.touche) module.touche(j, { id: String(m.id), bas: !!m.bas, quand: typeof m.quand === 'number' && m.quand <= t && m.quand > t - 1000 ? m.quand : t });
 }
@@ -255,7 +257,7 @@ async function demarre() {
       } else if (m.t === 'pause') {
         table.absent(id, performance.now());
         actualise();
-      } else if (m.t === 'touche' || m.t === 'choix' || m.t === 'capteurs') duTelephone(id, m);
+      } else if (m.t === 'touche' || m.t === 'choix' || m.t === 'capteurs' || m.t === 'jeu') duTelephone(id, m);
       else ordre(id, m);
     },
     surGeste(id, [numero, quand, force, elan, qx, qy, qz, qw], recuA) {

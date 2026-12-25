@@ -99,6 +99,17 @@ const EFFETS = {
   parade(t) { note(t, 240, 110, 0.12, 0.9); note(t, 1870, 1850, 0.25, 0.12, 'triangle'); },
   recharge(t) { note(t, 500, 500, 0.04, 0.16, 'square'); note(t + 0.08, 760, 760, 0.05, 0.16, 'square'); },
   vide(t) { note(t, 170, 150, 0.05, 0.2, 'square'); },
+  // Le Casse
+  alerte(t) { note(t, 880, 880, 0.09, 0.3, 'square'); note(t + 0.1, 1175, 1175, 0.16, 0.3, 'square'); },
+  laser(t) { note(t, 2200, 320, 0.3, 0.25, 'sawtooth'); note(t, 95, 60, 0.35, 0.6); },
+  coupe(t) { note(t, 620, 110, 0.18, 0.12, 'triangle'); },
+  perceuse(t) { note(t, 128, 122, 0.42, 0.13, 'sawtooth'); chuintement(t, 0.4, 0.07, 2400); },
+  'perceuse-forte'(t) { note(t, 235, 215, 0.42, 0.28, 'sawtooth'); note(t, 471, 440, 0.4, 0.12, 'square'); chuintement(t, 0.42, 0.25, 3600); },
+  serrure(t) { note(t, 190, 120, 0.09, 0.6, 'square'); chuintement(t + 0.1, 0.05, 0.6, 2600); note(t + 0.16, 98, 62, 0.4, 0.8); },
+  caisse(t) { note(t, 1568, 1568, 0.09, 0.25, 'triangle'); note(t + 0.08, 2093, 2093, 0.5, 0.3, 'triangle'); note(t + 0.08, 2637, 2637, 0.4, 0.14, 'triangle'); chuintement(t, 0.06, 0.3, 4800); },
+  sirene(t) { for (let i = 0; i < 3; i++) { note(t + i * 0.5, 520, 940, 0.26, 0.3, 'sawtooth'); note(t + i * 0.5 + 0.25, 940, 520, 0.26, 0.3, 'sawtooth'); } },
+  sabotage(t) { note(t, 311, 293, 0.5, 0.3, 'sawtooth'); note(t + 0.02, 220, 207, 0.6, 0.35, 'sawtooth'); note(t + 0.3, 110, 52, 0.7, 0.6); },
+  sifflet(t) { for (let i = 0; i < 6; i++) note(t + i * 0.055, 2350 + (i % 2) * 260, 2350 + (i % 2) * 260, 0.06, 0.2, 'square'); },
   gagne(t) {
     [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { note(t + i * 0.11, f, f, 0.34, 0.3, 'triangle'); note(t + i * 0.11, f / 2, f / 2, 0.3, 0.2); });
     for (let i = 0; i < 8; i++) chuintement(t + 0.8 + i * 0.06, 0.12, 0.16, 5200);
@@ -131,6 +142,12 @@ const AIRS = {
     basse: [55, 0, 55, 110, 0, 55, 0, 110, 65, 0, 65, 131, 0, 49, 0, 98],
     air: [440, 0, 0, 523, 0, 0, 659, 0, 587, 0, 523, 0, 440, 0, 392, 0, 440, 0, 0, 659, 0, 0, 784, 0, 659, 0, 587, 0, 523, 0, 392, 0],
     formes: ['sawtooth', 'square'], volume: 0.5,
+  },
+  // Un pas de loup : une basse qui marche, et presque rien au-dessus.
+  casse: {
+    basse: [110, 0, 131, 0, 147, 0, 156, 0, 165, 0, 156, 0, 147, 0, 123, 0],
+    air: [0, 0, 440, 0, 0, 523, 0, 0, 0, 0, 0, 622, 587, 0, 0, 0, 0, 0, 440, 0, 0, 523, 0, 0, 0, 659, 0, 0, 415, 0, 0, 0],
+    formes: ['triangle', 'square'], volume: 0.8,
   },
   duel: {
     basse: [73, 0, 0, 73, 0, 0, 0, 110, 73, 0, 0, 98, 0, 0, 110, 0],
