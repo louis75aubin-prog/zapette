@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Table, nettoiePrenom } from '../web/js/table.js';
 import { Secousses } from '../web/js/gestes.js';
 import { PERSONNAGES } from '../web/js/personnages.js';
 import { RELAIS } from '../web/js/relais.js';
+import { JEUX } from '../web/jeux/liste.js';
 
 const web = fileURLToPath(new URL('../web/', import.meta.url));
 
@@ -35,6 +36,20 @@ test('table : la place d’un parti se libère après deux minutes', () => {
   t.accueille('a', 'A', 0); t.absent('a', 0);
   t.range(119000); assert.ok(t.places[0]);
   t.range(121000); assert.equal(t.places[0], null);
+});
+
+test('table : le premier arrivé commande, un autre prend le relais s’il part', () => {
+  const t = new Table();
+  assert.equal(t.pilote(0), null);
+  t.accueille('a', 'Ana', 0); t.accueille('b', 'Bob', 0); t.accueille('c', 'Cléo', 0);
+  assert.equal(t.pilote(0).id, 'a');
+  t.absent('a', 1000);
+  assert.equal(t.pilote(5000).id, 'a'); // petite coupure : il garde la main
+  assert.equal(t.pilote(6500).id, 'b');
+  t.accueille('a', 'Ana', 7000);
+  assert.equal(t.pilote(7000).id, 'b'); // il revient, mais la main ne saute pas d'un téléphone à l'autre
+  t.absent('b', 8000); t.absent('c', 8000);
+  assert.equal(t.pilote(20000).id, 'a');
 });
 
 test('prénom : coupé à 14 caractères, sans caractère invisible, jamais vide', () => {
@@ -83,6 +98,30 @@ test('jeux : chaque dossier respecte le contrat', async () => {
     const jeu = m.creer();
     for (const f of ['demarrer', 'recevoir', 'afficher', 'scores', 'arreter']) assert.equal(typeof jeu[f], 'function', `${nom}.${f}`);
   }
+});
+
+test('menu : chaque jeu de la liste a son dossier, son style et son image', () => {
+  assert.ok(JEUX.length);
+  assert.equal(new Set(JEUX.map(m => m.fiche.id)).size, JEUX.length);
+  for (const { fiche } of JEUX) {
+    assert.ok(existsSync(join(web, 'jeux', fiche.id, fiche.id + '.css')), fiche.id);
+    assert.match(fiche.vignette, /^<svg/);
+    assert.ok(!/ style=/.test(fiche.vignette), 'la règle de sécurité de la page interdit les styles écrits dans le dessin');
+  }
+});
+
+test('voix : une voix qui ne parle jamais ne bloque pas le jeu, puis les sons la remplacent', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.SpeechSynthesisUtterance = class { constructor(texte) { this.text = texte; } };
+  globalThis.window = { speechSynthesis: { speaking: false, pending: false, speak() {}, cancel() {}, getVoices: () => [{ name: 'Thomas', lang: 'fr-FR', localService: true }, { name: 'Google français', lang: 'fr-FR', localService: false }] } };
+  const voix = await import('../web/js/voix.js');
+  assert.equal(voix.nom(), 'Thomas'); // jamais une voix qui enverrait les prénoms sur Internet
+  let debuts = 0;
+  for (let i = 1; i <= 2; i++) { voix.dis('Soleil !', { auDebut: () => debuts++ }); t.mock.timers.tick(1000); assert.equal(debuts, i); }
+  assert.equal(voix.existe(), false);
+  voix.dis('Soleil !', { auDebut: () => debuts++ });
+  assert.equal(debuts, 3);
+  delete globalThis.window;
 });
 
 test('huit personnages, huit couleurs, huit formes', () => {

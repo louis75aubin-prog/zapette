@@ -4,17 +4,42 @@ La télé ou l'ordinateur affiche le jeu, et chaque téléphone devient une mane
 
 **Jouer : https://louis75aubin-prog.github.io/zapette/**
 
-1. Ouvre cette adresse sur la télé ou sur un ordinateur branché à la télé.
+1. Ouvre cette adresse sur l'écran qui sera la télé, et touche « Activer le son ».
 2. Chacun scanne le QR code avec l'appareil photo de son téléphone, met son prénom et touche « Je le tiens bien ».
-3. Secoue : ton personnage saute sur ta barre de couleur.
+3. Le premier arrivé lance la partie depuis son téléphone.
 
-La télé et les téléphones doivent être sur le même Wi-Fi. Touches utiles sur l'ordinateur : `F` pour le plein écran, `D` pour le détail des délais.
+La télé et les téléphones doivent être sur le même Wi-Fi. Touches utiles sur l'ordinateur : `F` pour le plein écran, `D` pour le détail des délais, `Échap` pour revenir au menu.
+
+## Mettre l'image sur la télé
+
+| Depuis | Comment | À savoir |
+| --- | --- | --- |
+| **Un ordinateur (le mieux)** | Un câble HDMI. Ou, sur un Mac : centre de contrôle, « Recopie de l'écran », puis la télé. | Tous les téléphones restent libres pour jouer. |
+| Un iPhone ou un iPad | Centre de contrôle, « Recopie de l'écran », puis la télé. Tourner l'appareil à l'horizontale. | Il faut une télé compatible AirPlay ou une Apple TV. Cet appareil devient l'écran : il ne peut pas servir de manette. |
+| Un Android | Réglages rapides, « Caster » ou « Smart View ». | Pareil : il devient l'écran. |
+| La télé seule | Son navigateur Internet, s'il est assez récent. | Pas encore essayé sur une vraie télé. |
+
+AirPlay et Chromecast affichent l'image avec un peu de retard. Le réglage « Ma télé est en AirPlay ou en Chromecast », dans « Sur la télé », laisse alors plus de temps pour réagir.
+
+## 1, 2, 3, soleil
+
+Secoue pour avancer, et ne bouge plus d'un poil quand le soleil regarde. Pris : retour au départ.
+
+- Le rythme change à chaque tour, jamais deux fois de suite le même. À partir du troisième tour, le soleil essaie de piéger : « Abeille ! », « Sommeil ! ».
+- Une partie dure environ une minute, et jamais plus de deux.
+- **Équité entre téléphones.** Chaque téléphone est réglé au départ, pendant qu'on le tient immobile. On juge un geste à l'heure où la main l'a fait, pas à l'heure où la télé le reçoit : un Wi-Fi lent ne fait perdre personne. Secouer deux fois plus fort fait avancer moins de 1,3 fois plus vite.
+- On a 0,7 seconde pour s'arrêter après le début de « Soleil ! », et 0,35 seconde de plus en AirPlay.
+- Vérifié avec cinq sortes de téléphones simulés : la même secousse donne la même avance à 6 % près. **Pas encore comparé sur de vrais iPhone et Android.**
+
+Ce qu'on sent dans la main : Android vibre. L'iPhone ne laisse pas une page web faire vibrer le téléphone : il joue un son grave et l'écran réagit.
+
+La voix est celle de l'appareil, et seulement si elle parle sans Internet : les prénoms ne sortent pas de la pièce. Sans voix française, des sons la remplacent. La musique est fabriquée sur place.
 
 ## Où en est le projet
 
 - [x] V1, connexion : QR code, prénom, capteurs, personnages, délai mesuré, reconnexion.
-- [ ] Menu sur la télé, piloté par le téléphone du premier joueur. Il arrive avec le premier jeu.
-- [ ] Les jeux, dans cet ordre : 1, 2, 3, soleil ; L'intrus ; La course ; Le plateau ; La bombe. Un jeu n'entre au menu que si le précédent a vraiment amusé.
+- [x] V2 : menu sur la télé, piloté par le téléphone du premier joueur, et premier jeu, 1, 2, 3, soleil.
+- [ ] Les jeux suivants, dans cet ordre : L'intrus ; La course ; Le plateau ; La bombe. Un jeu n'entre au menu que si le précédent a vraiment amusé.
 - [ ] Tournoi : les jeux s'enchaînent, scores et podium.
 
 ## Comment les téléphones trouvent la télé
@@ -49,7 +74,7 @@ Rien n'est enregistré : le prénom et le numéro de place restent dans l'onglet
 
 ## Le délai entre le geste et l'image
 
-La télé l'affiche en continu, sous chaque joueur et en haut. Il part du moment où le téléphone signale le mouvement et va jusqu'à l'image qui le montre. Les deux horloges sont accordées par des allers-retours, comme le font les serveurs de temps.
+La télé l'affiche à l'accueil, sous chaque joueur et en haut. Il part du moment où le téléphone signale le mouvement et va jusqu'à l'image qui le montre. Les deux horloges sont accordées par des allers-retours, comme le font les serveurs de temps.
 
 Avec de 4 à 8 téléphones simulés sur le même ordinateur : 26 ms au milieu, 95 % sous 34 ms. Le trajet y prend moins de 1 ms : c'est donc un plancher, un vrai Wi-Fi s'y ajoute.
 
@@ -67,7 +92,7 @@ Pas d'outil de construction ni de dépendance à installer : le dossier `web/` e
 
 | Dossier | Contenu |
 | --- | --- |
-| `web/js/` | La console : `ecran.js` (télé), `manette.js` (téléphone), `lien-*.js` (liaison directe et reconnexion), `relais.js` et `coffre.js` (mise en relation chiffrée), `gestes.js` (capteurs), `horloge.js` et `delai.js` (mesure) |
+| `web/js/` | La console : `ecran.js` (télé), `manette.js` (téléphone), `lien-*.js` (liaison directe et reconnexion), `relais.js` et `coffre.js` (mise en relation chiffrée), `gestes.js` (capteurs), `son.js`, `voix.js` et `sens.js` (ce qu'on entend et ce qu'on sent), `horloge.js` et `delai.js` (mesure) |
 | `web/jeux/` | Un dossier par jeu, tous avec les mêmes fonctions : voir [`web/jeux/LISEZMOI.md`](web/jeux/LISEZMOI.md) |
 | `essais/` | Serveur local et faux téléphones, jamais publiés |
 | `tests/` | Vérifications automatiques |
@@ -80,6 +105,6 @@ node --test tests/*.test.mjs
 node essais/serveur.mjs
 ```
 
-Puis http://localhost:8123/essais/parc.html?n=4 ouvre l'écran et quatre téléphones qui se secouent tout seuls.
+Puis http://localhost:8123/essais/parc.html?n=4&simule=joue&rate=0.1 ouvre l'écran et quatre faux téléphones qui jouent vraiment, en oubliant de s'arrêter une fois sur dix.
 
-Merci à [lean-qr](https://github.com/davidje13/lean-qr) (MIT) pour le QR code et à [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (OFL) pour les lettres.
+Merci à [lean-qr](https://github.com/davidje13/lean-qr) (MIT) pour le QR code. L'effet de verre de la barre vient d'un script sous licence MIT, jointe dans `web/tiers/`.

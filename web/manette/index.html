@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Cette ligne interdit à la page de parler à qui que ce soit d'autre que les trois relais. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src wss://public.cloud.shiftr.io wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss://public.cloud.shiftr.io wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#5F656B">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0F6FD6">
 <meta name="format-detection" content="telephone=no">
 <title>Zapette, la manette</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFD21F'/%3E%3Ccircle cx='11' cy='14' r='4' fill='%2314161A'/%3E%3Ccircle cx='21' cy='14' r='4' fill='%2314161A'/%3E%3C/svg%3E">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone.png">
 <link rel="stylesheet" href="../commun.css">
 <link rel="stylesheet" href="../manette.css">
 </head>
@@ -20,16 +22,16 @@
     <h1><label for="champ">Ton prénom</label></h1>
     <form id="formulaire">
       <input id="champ" name="prenom" maxlength="14" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
-      <button>Continuer</button>
+      <button class="bouton grand">Continuer</button>
     </form>
-    <p>Il s’affiche sur la télé. Rien n’est enregistré.</p>
+    <p class="note">Il s’affiche sur la télé. Rien n’est enregistré.</p>
   </section>
 
   <section id="pret" hidden>
     <h1 id="bonjour">Tiens bien ton téléphone</h1>
     <p>Tu vas le secouer. Serre-le fort, et garde de la place autour de toi.</p>
-    <button id="tenir">Je le tiens bien</button>
-    <p id="note-iphone" hidden>L’iPhone va demander l’accès aux mouvements : touche « Autoriser ».</p>
+    <button id="tenir" class="bouton grand">Je le tiens bien</button>
+    <p class="note" id="note-iphone" hidden>L’iPhone va demander l’accès aux mouvements : touche « Autoriser ».</p>
     <button class="discret" id="changer">Changer de prénom</button>
   </section>
 
@@ -37,7 +39,7 @@
     <h1>Les mouvements sont bloqués</h1>
     <p>Sans eux, ton personnage ne peut pas bouger. Pour les débloquer :</p>
     <ol id="etapes"></ol>
-    <button id="reessayer">Réessayer</button>
+    <button id="reessayer" class="bouton grand">Réessayer</button>
   </section>
 
   <section id="perdu" hidden>
@@ -45,10 +47,15 @@
     <p>Ouvre Zapette sur la télé ou l’ordinateur, puis scanne le QR code avec l’appareil photo du téléphone.</p>
   </section>
 
-  <section id="jeu" hidden>
-    <p id="mon-nom"></p>
+  <section id="jeu" data-fond="joueur" hidden>
+    <div class="tete"><b id="mon-nom"></b><button id="son" class="verre" aria-pressed="true">Son</button></div>
     <div id="moi"></div>
-    <p class="ordre">Secoue, et regarde la télé !</p>
+    <div class="dit" role="status"><h2 id="titre"></h2><p id="texte"></p></div>
+    <div id="commandes" hidden>
+      <div id="choix"></div>
+      <button id="agir" class="bouton grand"></button>
+      <button id="agir-aussi" class="bouton second grand" hidden>Menu</button>
+    </div>
     <p id="note-veille" hidden>L’écran de ton téléphone peut s’éteindre : touche-le de temps en temps.</p>
     <div id="voile" role="status">
       <h2 id="titre-voile"></h2>

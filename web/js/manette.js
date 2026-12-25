@@ -5,6 +5,8 @@ import { autoriser, ecouter } from './gestes.js';
 import { garderAllume } from './veille.js';
 import { PERSONNAGES, dessine, anime } from './personnages.js';
 import { nettoiePrenom } from './table.js';
+import * as son from './son.js';
+import { sens } from './sens.js';
 
 const $ = id => document.getElementById(id);
 const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -41,6 +43,7 @@ function pret(prenom) {
   $('bonjour').textContent = `Tiens bien ton téléphone, ${prenom} !`;
   $('note-iphone').hidden = !iphone;
   $('tenir').onclick = async () => {
+    son.debloque(); // le son aussi demande un toucher
     garderAllume(allume => { $('note-veille').hidden = allume; });
     const droit = await autoriser();
     if (droit === 'ok') joue(prenom);
@@ -67,12 +70,55 @@ const MESSAGES = {
   complet: ['C’est complet', 'Huit joueurs sont déjà là. Tu entreras dès qu’une place se libère.'],
 };
 
+let couleur = '#0F6FD6';
+let ordre = () => {};
+
+// Ce que la télé demande d'afficher. Le téléphone ne connaît aucun jeu : il montre un titre, une phrase et un fond.
+function vue(m) {
+  const jeu = $('jeu'), fond = m.mode === 'jeu' ? m.fond : 'joueur';
+  jeu.dataset.fond = fond;
+  jeu.dataset.mode = m.mode;
+  document.querySelector('meta[name=theme-color]').content = fond === 'nuit' ? '#131316' : fond === 'alerte' ? '#B3221A' : couleur;
+  $('titre').textContent = m.titre || (m.mode === 'menu' ? 'Secoue pour essayer' : '');
+  $('texte').textContent = m.texte || '';
+  $('commandes').hidden = !m.chef;
+  $('agir-aussi').hidden = m.mode !== 'podium';
+  $('choix').textContent = '';
+  if (!m.chef) return;
+  if (m.mode === 'menu') {
+    $('texte').textContent = 'C’est toi qui lances la partie.';
+    m.jeux.forEach((j, i) => {
+      const b = document.createElement('button'), n = document.createElement('b'), r = document.createElement('span');
+      n.textContent = j.nom;
+      r.textContent = j.regle;
+      b.append(n, r);
+      b.setAttribute('aria-pressed', i === m.choisi);
+      b.onclick = () => { sens('touche'); ordre({ t: 'choisit', jeu: i }); };
+      $('choix').append(b);
+    });
+  }
+  $('agir').textContent = m.mode === 'podium' ? 'Rejouer' : 'Jouer';
+  // On sort d'une partie en secouant : une seconde d'attente évite de relancer du pouce sans le vouloir.
+  $('agir').disabled = m.mode === 'podium' && !$('agir').dataset.pret;
+  if ($('agir').disabled) setTimeout(() => { $('agir').dataset.pret = '1'; $('agir').disabled = false; }, 1200);
+  if (m.mode !== 'podium') delete $('agir').dataset.pret;
+  $('agir').onclick = () => { sens('touche'); ordre({ t: m.mode === 'podium' ? 'rejoue' : 'lance' }); };
+  $('agir-aussi').onclick = () => { sens('touche'); ordre({ t: 'menu' }); };
+}
+
+$('son').onclick = () => {
+  son.debloque();
+  son.muet(!son.estMuet());
+  $('son').textContent = son.estMuet() ? 'Son coupé' : 'Son';
+  $('son').setAttribute('aria-pressed', !son.estMuet());
+};
+
 async function joue(prenom) {
   montre('jeu');
   let id = memoire.lit('id');
   if (!/^[\w-]{12}$/.test(id || '')) { id = alea(9); memoire.ecrit('id', id); }
 
-  let numero = 0, vif = 0, cote = 1, svg = null, retente = 0;
+  let numero = 0, vif = 0, cote = 1, svg = null, retente = 0, bouge = true, haut = false;
   const affiche = etat => {
     const m = MESSAGES[etat];
     $('voile').hidden = !m;
@@ -87,21 +133,26 @@ async function joue(prenom) {
     surLiaison: salue,
     surEtat(etat) { clearTimeout(retente); if (etat !== 'relie') affiche(etat); },
     surMessage(m) {
+      if (m.t === 'vue') { vue(m); bouge = m.mode !== 'jeu' || m.bouge !== false; }
+      if (m.t === 'sens') sens(m.effet);
       if (m.t === 'complet') { affiche('complet'); retente = setTimeout(salue, 3000); }
       if (m.t !== 'place' || !PERSONNAGES[m.place]) return;
       document.documentElement.style.setProperty('--couleur', PERSONNAGES[m.place].couleur);
+      couleur = PERSONNAGES[m.place].couleur;
       $('moi').innerHTML = dessine(m.place);
       svg = $('moi').firstElementChild;
       $('mon-nom').textContent = m.prenom;
       affiche('relie');
     },
   });
+  ordre = m => lien.dis(m);
   lien.demarre();
 
   const arreteCapteurs = ecouter((g, t) => {
     lien.geste([numero++, lien.horloge.versEcran(t), Math.round(g.force * 100) / 100, Math.round(g.elan * 1000) / 1000]);
     const v = Math.min(1, g.force / 22);
-    if (v > 0.55 && vif < 0.3) cote = -cote;
+    // Une secousse sentie tout de suite, sans attendre la télé. Pendant « Soleil ! », le téléphone se tait.
+    if (!haut && v > 0.5) { haut = true; cote = -cote; if (bouge) sens('tic'); } else if (haut && v < 0.25) haut = false;
     vif = Math.max(vif, v);
   }, () => { arreteCapteurs(); lien.arrete(); capteursRefuses('silence', prenom); });
 
@@ -116,7 +167,7 @@ async function joue(prenom) {
   window.addEventListener('pagehide', () => lien.dis({ t: 'pause' }));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') lien.dis({ t: 'pause' });
-    else salue(); // si la liaison a tenu, on reprend sa place tout de suite
+    else { son.debloque(); salue(); } // si la liaison a tenu, on reprend sa place tout de suite
   });
   window.zapette = { lien }; // pour les essais, depuis la console
 }

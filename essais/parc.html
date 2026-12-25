@@ -4,7 +4,8 @@
 <iframe id="tele" name="tele" src="/"></iframe>
 <script>
   const prenoms = ['Louis', 'Zoé', 'Maxime', 'Alexandre', 'Inès', 'Jean-Baptiste', 'Noé', 'Capucine', 'Neuvième'];
-  const n = Number(new URLSearchParams(location.search).get('n')) || 2;
+  // ?n=4 : nombre de téléphones. &simule=joue : ils jouent vraiment, avec des réactions et des oublis différents.
+  const q = new URLSearchParams(location.search), n = Number(q.get('n')) || 2, simule = q.get('simule') || 'secoue';
   const tele = document.getElementById('tele');
   tele.onload = () => { const attente = setInterval(() => {
     const secret = tele.contentWindow.sessionStorage.getItem('zapette-salle');
@@ -13,7 +14,7 @@
     for (let i = 0; i < n; i++) {
       const f = document.createElement('iframe');
       f.className = 'tel'; f.allow = 'screen-wake-lock'; f.name = 'tel' + i;
-      f.src = `/manette/?simule=secoue&prenom=${encodeURIComponent(prenoms[i % 9])}#${secret}`;
+      f.src = `/manette/?simule=${simule}&reaction=${220 + i * 40}&rate=${q.get('rate') || 0}&prenom=${encodeURIComponent(prenoms[i % 9])}#${secret}`;
       document.body.append(f);
     }
   }, 50); };

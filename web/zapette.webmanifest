@@ -1,0 +1,11 @@
+{
+  "name": "Zapette",
+  "short_name": "Zapette",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0F6FD6",
+  "theme_color": "#0F6FD6",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png" }, { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

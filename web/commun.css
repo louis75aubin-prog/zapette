@@ -1,29 +1,86 @@
-@font-face {
-  font-family: 'Bricolage';
-  src: url(polices/bricolage.woff2) format('woff2');
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
-  font-display: swap;
-}
-/* La mire : le gris et le quadrillage blanc des écrans de réglage d'autrefois. */
+/* Les couleurs et les matières communes à la télé et au téléphone.
+   Deux couches, comme chez Apple : le contenu est opaque ; seules les commandes qui flottent dessus sont en verre. */
 :root {
-  --mire: #5F656B;
-  --trait: rgba(255, 255, 255, .2);
-  --encre: #14161A;
-  --blanc: #F4F4EF;
+  --fond: #F2F2F7;
+  --surface: #FFFFFF;
+  --surface-2: #F2F2F7;
+  --encre: #1D1D1F;
+  --encre-2: #5F5F65;
+  --trait: rgba(60, 60, 67, .16);
+  --teinte: #0071E3;
+  --teinte-douce: rgba(0, 113, 227, .12);
+  --teinte-texte: #0066CC;
+  --verre: rgba(252, 252, 254, .74);
+  --verre-plein: rgba(252, 252, 254, .95);
+  --reflet-1: rgba(255, 255, 255, .95);
+  --reflet-2: rgba(255, 255, 255, .18);
+  --reflet-3: rgba(255, 255, 255, .6);
+  --lueur: .3;
+  --ombre: 0 1px 2px rgba(0, 0, 0, .06), 0 10px 30px rgba(0, 0, 0, .12);
+  --police: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Roboto', 'Segoe UI', system-ui, sans-serif;
+  --doux: cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #131316;
+    --surface: #1D1D20;
+    --surface-2: #2A2A2E;
+    --encre: #F5F5F7;
+    --encre-2: #A5A5AC;
+    --trait: rgba(255, 255, 255, .13);
+    --teinte: #0A74E8;
+    --teinte-douce: rgba(77, 163, 255, .2);
+    --teinte-texte: #6DB4FF;
+    --verre: rgba(38, 38, 43, .72);
+    --verre-plein: rgba(32, 32, 36, .96);
+    --reflet-1: rgba(255, 255, 255, .45);
+    --reflet-2: rgba(255, 255, 255, .07);
+    --reflet-3: rgba(255, 255, 255, .22);
+    --lueur: .14;
+    --ombre: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .4);
+  }
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { height: 100%; background: var(--mire); }
-body { font-family: 'Bricolage', system-ui, sans-serif; color: #fff; height: 100%; }
-h1, h2 { font-weight: 800; font-stretch: 75%; line-height: 1; text-wrap: balance; }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
-:focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
+html { height: 100%; background: var(--fond); }
+body { height: 100%; font-family: var(--police); color: var(--encre); letter-spacing: -.012em; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
+button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+button:active { transform: scale(.97); }
+:focus-visible { outline: 3px solid var(--teinte-texte); outline-offset: 3px; }
 
-.perso { display: block; overflow: visible; transform-origin: 50% 90%; stroke: var(--encre); stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.perso .jambes, .perso .bras { stroke-width: 9; }
-.perso .corps { stroke-width: 7; }
-.perso .oeil { fill: #fff; stroke-width: 4; }
-.perso .pupille { fill: var(--encre); stroke: none; }
-.perso .bouche, .perso .yeux-fermes { stroke-width: 5; }
+.bouton { min-height: 44px; padding: 0 1.4em; border-radius: 999px; background: var(--teinte); color: #fff; font-weight: 600; transition: transform .12s var(--doux), opacity .2s linear; }
+.bouton.second { background: var(--teinte-douce); color: var(--teinte-texte); }
+.bouton:disabled { opacity: .4; cursor: default; }
+
+/* Le verre : un flou, une lueur en haut, et un bord plus brillant en haut à gauche, comme un biseau sous la lumière. */
+.verre { position: relative; isolation: isolate; background: var(--verre); color: var(--encre); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 8px 26px rgba(0, 0, 0, .14), 0 1px 3px rgba(0, 0, 0, .08); }
+.verre::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(rgba(255, 255, 255, var(--lueur)), rgba(255, 255, 255, 0) 60%); }
+.verre::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(135deg, var(--reflet-1), var(--reflet-2) 45%, var(--reflet-3)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .verre { background: var(--verre-plein); }
+  .verre::before { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .verre { background: var(--verre-plein) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .verre::after { display: none; }
+}
+
+/* L'interrupteur, comme dans les réglages. */
+.inter { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 52px; height: 32px; border-radius: 16px; background: rgba(120, 120, 128, .32); cursor: pointer; transition: background .2s linear; }
+.inter::after { content: ''; position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .22); transition: transform .24s var(--doux); }
+.inter:checked { background: #34C759; }
+.inter:checked::after { transform: translateX(20px); }
+
+.perso { display: block; overflow: visible; transform-origin: 50% 90%; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.perso .membres { stroke-width: 10; }
+.perso .corps { stroke-width: 9; }
+.perso .oeil { fill: #fff; }
+.perso .pupille { fill: #1D1D1F; }
+.perso .bouche, .perso .yeux-fermes { stroke: #1D1D1F; stroke-width: 5; }
+.perso .oh { fill: #1D1D1F; display: none; }
 .perso .yeux-fermes { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .001ms !important; }
+}

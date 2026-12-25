@@ -1,56 +1,151 @@
-body {
-  overflow: hidden;
-  background-image: linear-gradient(var(--trait) 2px, transparent 2px), linear-gradient(90deg, var(--trait) 2px, transparent 2px);
-  background-size: 6.25vw 6.25vw;
-  background-position: -1px -1px;
+/* La télé. Tout se mesure en vh et vw : l'image est la même sur un téléphone recopié, un ordinateur ou une grande télé.
+   Les réglages (barre, feuille) ont une taille minimale en pixels : on les touche sur l'appareil lui-même. */
+body { overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+#decor { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: linear-gradient(#0F6FD6, #3E9BF0 34%, #A9DAFF 62%); }
+#decor svg { position: absolute; left: 0; width: 100%; bottom: 35vh; height: 20vh; }
+#decor .arbres { fill: #3E9B57; }
+#decor .mur { fill: #D9B48C; }
+#decor .chaperon { fill: #B98A5E; }
+#decor .cour { position: absolute; left: 0; right: 0; bottom: 0; height: 36vh; background: linear-gradient(#D8CFC1, #F1EBE0 60%); }
+@media (prefers-color-scheme: dark) {
+  #decor { background: linear-gradient(#060B1E, #16264F 40%, #35508C 64%); }
+  #decor .arbres { fill: #12352B; }
+  #decor .mur { fill: #4A3C37; }
+  #decor .chaperon { fill: #5E4B42; }
+  #decor .cour { background: linear-gradient(#2B2A33, #3A3843 60%); }
 }
-main { display: flex; height: 100vh; }
+[data-etat=jeu] #decor, [data-etat=jeu] #barre, [data-etat=jeu] #accueil, [data-etat=podium] #accueil { display: none; }
 
-.accueil { width: 33vw; padding: 5vh 0 0 4vw; flex: none; }
-.accueil h1 { font-size: 13vh; letter-spacing: -.02em; }
-.disque { width: 27vw; height: 27vw; max-width: 54vh; max-height: 54vh; margin: 3vh 0; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
-.disque svg { width: 62%; height: 62%; fill: var(--encre); }
-#consigne { font-size: 3.6vh; line-height: 1.2; font-weight: 600; max-width: 27vw; }
-#panne { margin-top: 1.5vh; padding: 1.4vh 1.6vh; font-size: 2.6vh; line-height: 1.25; background: var(--encre); max-width: 28vw; }
+#accueil { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 5vh 5vw; }
+#accueil h1 { font-size: 9vh; line-height: 1; letter-spacing: -.035em; color: #fff; }
+.rangee { display: flex; align-items: stretch; height: 47vh; margin-top: 3.4vh; }
+.carte { background: var(--surface); border-radius: 4vh; box-shadow: var(--ombre); }
+.code { flex: none; width: 40vh; padding: 2.4vh 2.4vh 0; margin-right: 3vh; }
+#qr { width: 35.2vh; height: 35.2vh; padding: 2vh; border-radius: 2vh; background: #fff; }
+#qr svg { display: block; width: 100%; height: 100%; fill: #1D1D1F; }
+#consigne { padding: 1.2vh .4vh 0; font-size: 2.5vh; line-height: 1.22; font-weight: 600; text-align: center; }
+#panne { position: absolute; left: 5vw; bottom: 4vh; z-index: 3; max-width: 60vw; padding: 2vh 2.6vh; border-radius: 2.4vh; background: var(--surface); color: var(--encre); box-shadow: var(--ombre); font-size: 2.8vh; line-height: 1.3; font-weight: 600; }
+#tourne { display: none; }
 
-.salon { flex: 1; display: flex; padding-right: 3vw; }
-.barre { position: relative; width: 12.5%; height: 100vh; }
-.colonne { position: absolute; bottom: 12vh; left: 0; right: 0; height: 46vh; transform: scaleY(.09); transform-origin: bottom; background: var(--couleur); opacity: .3; }
-.pied { position: absolute; bottom: 0; left: 0; right: 0; height: 12vh; padding-top: 1.6vh; text-align: center; background: var(--couleur); opacity: .3; color: var(--encre); overflow: hidden; }
-/* Place libre : la barre est là, mais en veilleuse. */
-.prise .colonne, .prise .pied { opacity: 1; }
-.prise .pied { box-shadow: 0 -2px 0 var(--couleur); } /* cache le raccord entre les deux morceaux de la barre */
-.porteur { position: absolute; bottom: 11.2vh; left: 0; right: 0; z-index: 1; }
-.porteur .perso { width: 88%; margin: 0 auto; }
-.titre { height: 4.6vh; line-height: 4.6vh; font-size: 2.3vw; white-space: nowrap; }
-.nom { display: inline-block; font-weight: 800; font-stretch: 75%; }
-.mesure { display: block; font-size: 2.4vh; font-weight: 600; font-variant-numeric: tabular-nums; }
-/* Un joueur parti garde sa place : sa barre s'éteint et son personnage dort. */
-.absente .colonne, .absente .pied { background: #8A9096; box-shadow: none; }
-.absente .corps { fill: #B9BEC2; }
+#jeux { flex: 1; min-width: 0; display: flex; }
+.jeu { position: relative; flex: 1 1 0; max-width: 104vh; min-width: 0; display: flex; flex-direction: column; padding: 0; text-align: left; overflow: hidden; transition: transform .3s var(--doux), box-shadow .3s linear; }
+.jeu + .jeu { margin-left: 3vh; }
+.jeu .vignette { flex: 1; min-height: 0; overflow: hidden; }
+.jeu .vignette svg { display: block; width: 100%; height: 100%; }
+.jeu .texte { display: flex; align-items: center; padding: 2vh 2.6vh 2.4vh; }
+.jeu .texte > :first-child { flex: 1; min-width: 0; }
+.jeu .nom-jeu { display: block; font-size: 4.2vh; line-height: 1.12; font-weight: 700; letter-spacing: -.015em; }
+.jeu .regle { display: block; margin-top: .5vh; font-size: 2.5vh; line-height: 1.28; color: var(--encre-2); }
+.jeu .jouer { flex: none; margin-left: 2.4vh; min-height: 6.4vh; padding: 0 3vh; border-radius: 99vh; display: flex; align-items: center; background: var(--teinte); color: #fff; font-size: 2.8vh; font-weight: 600; }
+.jeu:disabled { cursor: default; }
+.jeu:disabled .jouer { background: rgba(120, 120, 128, .2); color: var(--encre-2); }
+.jeu.choisi:not(:only-child) { transform: scale(1.03); box-shadow: 0 0 0 .6vh var(--teinte), var(--ombre); }
+
+.salon { position: absolute; left: 4vw; right: 4vw; bottom: 0; height: 34vh; display: flex; }
+.place { position: relative; flex: 1; min-width: 0; }
+/* Une place libre est un rond tracé à la craie dans la cour. */
+.craie { position: absolute; left: 14%; right: 14%; bottom: 9.4vh; height: 4vh; border-radius: 50%; border: .45vh dashed rgba(255, 255, 255, .95); }
+.prise .craie { border: 0; background: rgba(60, 40, 20, .2); left: 22%; right: 22%; height: 2.4vh; bottom: 10.4vh; }
+.porteur { position: absolute; left: 0; right: 0; bottom: 11vh; }
+.porteur .perso { height: 19vh; width: auto; margin: 0 auto; }
+.pied { position: absolute; left: 0; right: 0; bottom: 3vh; text-align: center; }
+.titre { height: 3.8vh; line-height: 3.8vh; font-size: 3vh; white-space: nowrap; }
+.nom { display: inline-block; font-weight: 700; color: #1D1D1F; }
+.mesure { display: block; font-size: 2.1vh; font-weight: 500; font-variant-numeric: tabular-nums; color: #55504A; }
+@media (prefers-color-scheme: dark) {
+  .nom { color: #F5F5F7; }
+  .mesure { color: #C6C3CF; }
+  .craie { border-color: rgba(255, 255, 255, .5); }
+}
+.absente { opacity: .55; }
 .absente .yeux-ouverts { display: none; }
 .absente .yeux-fermes { display: inline; }
 
-#delai, #plein { position: fixed; top: 4vh; font-size: 2.4vh; font-weight: 600; }
-#delai { left: 36vw; font-variant-numeric: tabular-nums; }
-#delai b { font-size: 3.4vh; }
-#plein { right: 3vw; text-decoration: underline; text-underline-offset: .2em; }
+#barre { position: fixed; z-index: 5; top: 4.6vh; right: 5vw; top: max(4.6vh, 10px); display: flex; padding: 4px; border-radius: 999px; font-size: 2.2vh; font-size: max(15px, 2.2vh); font-weight: 600; }
+#barre button { min-height: 44px; min-height: max(44px, 5.4vh); padding: 0 1.15em; border-radius: 999px; transition: background .2s linear, transform .12s var(--doux); }
+#barre button:hover { background: rgba(120, 120, 128, .16); }
+/* Une seule commande colorée dans la barre : celle qu'il faut toucher une fois au début. */
+#barre #son.appel { background: var(--teinte); color: #fff; }
 :fullscreen #plein { display: none; }
-#details { position: fixed; top: 11vh; left: 36vw; right: 3vw; z-index: 2; background: var(--encre); border-collapse: collapse; font-size: 2.1vh; font-variant-numeric: tabular-nums; }
-#details caption { background: var(--encre); padding: 1.6vh 1.6vh .6vh; text-align: left; font-weight: 600; }
-#details th, #details td { padding: .7vh 1.6vh; text-align: right; }
-#details th { font-weight: 400; vertical-align: bottom; }
+#delai { font-variant-numeric: tabular-nums; }
+
+#podium { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+#podium h2 { position: absolute; left: 5vw; right: 34vw; top: 6vh; font-size: 11vh; line-height: 1; letter-spacing: -.035em; color: #fff; }
+#marches { position: absolute; left: 5vw; bottom: 0; width: 56vw; height: 70vh; display: flex; align-items: flex-end; }
+.marche { flex: 1; margin-right: 1.4vw; text-align: center; }
+.marche .perso { height: 21vh; width: auto; margin: 0 auto -.4vh; }
+.marche.premier .perso { height: 26vh; animation: saute .62s ease-in-out infinite alternate; }
+.bloc { padding: 2.4vh 1vw 0; border-radius: 3vh 3vh 0 0; background: var(--surface); box-shadow: var(--ombre); }
+.premier .bloc { height: 38vh; }
+.deuxieme .bloc { height: 27vh; }
+.troisieme .bloc { height: 19vh; }
+.bloc b { display: block; font-size: 3.8vh; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bloc span { display: block; margin-top: .4vh; font-size: 2.6vh; color: var(--encre-2); }
+.bloc .rang { font-size: 6.4vh; line-height: 1.1; font-weight: 700; color: var(--encre); }
+@keyframes saute { from { transform: translateY(0); } to { transform: translateY(-7%); } }
+#suivants { position: absolute; right: 5vw; width: 28vw; bottom: 27vh; padding: .6vh 0; list-style: none; border-radius: 3vh; background: var(--surface); box-shadow: var(--ombre); font-size: 2.8vh; }
+#suivants:empty { display: none; }
+#suivants li { display: flex; align-items: center; padding: 1vh 2.4vh; position: relative; }
+#suivants li + li::before { content: ''; position: absolute; top: 0; left: 9.4vh; right: 2.4vh; height: .5px; background: var(--trait); }
+#suivants .perso { flex: none; height: 5vh; width: auto; margin: 0 1.6vh 0 1vh; }
+#suivants b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#suivants span { color: var(--encre-2); font-variant-numeric: tabular-nums; }
+.actions { position: absolute; right: 5vw; bottom: 6vh; width: 28vw; }
+.actions .bouton { min-height: 44px; min-height: max(44px, 7.4vh); font-size: 3vh; font-size: max(15px, 3vh); }
+.actions .second { margin-left: 1vh; background: var(--surface); }
+#podium-aide { margin-top: 1.6vh; font-size: 2.4vh; line-height: 1.3; font-weight: 500; color: #3B3630; }
+@media (prefers-color-scheme: dark) { #podium-aide { color: #E4E1EA; } }
+
+#voile-feuille { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(0, 0, 0, .4); }
+#feuille { width: 100%; max-width: 640px; max-height: 100%; overflow: auto; padding: 20px; border-radius: 26px; background: var(--fond); box-shadow: 0 30px 80px rgba(0, 0, 0, .4); font-size: 15px; line-height: 1.42; -webkit-overflow-scrolling: touch; }
+.feuille-tete { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px 6px; }
+#feuille h2 { font-size: 22px; }
+#feuille h3 { font-size: 17px; margin-bottom: 4px; letter-spacing: -.012em; line-height: 1.3; }
+#methodes { display: flex; flex-direction: column; }
+.groupe { padding: 14px 16px; margin-bottom: 10px; border-radius: 16px; background: var(--surface); }
+.groupe p { color: var(--encre-2); }
+.groupe p b { color: var(--encre); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.groupe.ici { order: -1; }
+.reglage { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0; color: var(--encre-2); cursor: pointer; }
+.reglage b { color: var(--encre); font-weight: 600; }
+.reglage .inter { margin-left: 16px; }
+
+#details { position: fixed; top: 16vh; left: 5vw; right: 5vw; z-index: 6; overflow: hidden; border-radius: 2.4vh; background: var(--surface); box-shadow: var(--ombre); border-collapse: collapse; font-size: 2.1vh; font-variant-numeric: tabular-nums; }
+#details caption { padding: 1.6vh 1.6vh .8vh; text-align: left; font-weight: 600; color: var(--encre); background: var(--surface); border-radius: 2.4vh 2.4vh 0 0; }
+#details th, #details td { padding: .8vh 1.6vh; text-align: right; }
+#details th { font-weight: 500; color: var(--encre-2); vertical-align: bottom; }
 #details th:nth-child(2), #details td:nth-child(2) { text-align: left; }
 
-/* Écran plus haut que large (ordinateur en petite fenêtre) : l'accueil passe au-dessus. */
+/* Un téléphone couché, recopié sur la télé : la barre garde ses 44 pixels, elle remonte pour ne pas toucher les cartes. */
+@media (max-height: 480px) { #barre { top: 5px; } }
+
+/* Écran plus haut que large : tout s'empile. */
 @media (max-aspect-ratio: 1/1) {
-  main { flex-direction: column; }
-  .accueil { width: auto; padding: 3vh 4vw 0; }
-  .accueil h1 { font-size: 8vh; }
-  .disque { width: 32vh; height: 32vh; margin: 2vh 0; }
-  #consigne, #panne { max-width: none; font-size: 2.4vh; }
-  .salon { position: fixed; bottom: 0; left: 0; right: 0; height: 100vh; padding: 0 3vw; pointer-events: none; }
-  .titre { font-size: 2.8vw; }
-  #delai { left: auto; right: 3vw; top: 9vh; }
-  #details { left: 3vw; }
+  #barre { left: 5vw; justify-content: space-between; top: 12px; top: max(12px, env(safe-area-inset-top)); }
+  #barre button { flex: auto; padding: 0 .5em; white-space: nowrap; }
+  #barre #delai { display: none; }
+  #accueil { padding-top: 84px; padding-top: calc(76px + env(safe-area-inset-top)); }
+  #accueil h1 { font-size: 6vh; }
+  .rangee { flex-direction: column; align-items: center; height: auto; margin-top: 2vh; }
+  .code { width: 27vh; margin: 0 0 2vh; padding: 1.4vh; }
+  #qr { width: 24.2vh; height: 24.2vh; padding: 1.4vh; }
+  #consigne { font-size: 1.9vh; padding-bottom: .4vh; }
+  #jeux { flex: none; width: 100%; justify-content: center; }
+  .jeu .vignette { display: none; }
+  .jeu .nom-jeu { font-size: 2.6vh; }
+  .jeu .regle { font-size: 1.8vh; }
+  .jeu .jouer { font-size: 2vh; min-height: 44px; padding: 0 2vh; }
+  .salon { height: 26vh; }
+  .porteur .perso { height: auto; width: 86%; }
+  .titre { font-size: 1.7vh; }
+  .mesure { font-size: 1.5vh; }
+  #podium h2 { right: 5vw; top: 12vh; font-size: 6vh; }
+  #marches { width: 90vw; height: 50vh; }
+  #suivants { display: none; }
+  .actions { width: auto; top: 22vh; bottom: auto; }
+  #tourne { display: block; margin-top: 1.4vh; text-align: center; font-size: 2vh; font-weight: 600; color: #3B3630; }
 }
+@media (prefers-color-scheme: dark) { #tourne { color: #E4E1EA; } }
+@media (min-width: 900px) { #tourne { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .marche.premier .perso { animation: none; } }
